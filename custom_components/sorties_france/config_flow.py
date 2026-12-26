@@ -12,6 +12,7 @@ from homeassistant.const import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CO
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    EntityFilterSelectorConfig,
     EntitySelector,
     EntitySelectorConfig,
     LocationSelector,
@@ -56,7 +57,14 @@ OPTIONS_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_RADIUS, default=DEFAULT_RADIUS): _number(1, MAX_RADIUS, "km"),
         vol.Required(CONF_DAYS, default=DEFAULT_DAYS): _number(3, MAX_DAYS),
-        vol.Optional(CONF_CALENDAR): EntitySelector(EntitySelectorConfig(domain="calendar")),
+        vol.Optional(CONF_CALENDAR): EntitySelector(
+            # Only the calendars an event can be written in: not the one of the outings, nor those read only
+            EntitySelectorConfig(
+                filter=EntityFilterSelectorConfig(
+                    domain="calendar", supported_features=["calendar.CalendarEntityFeature.CREATE_EVENT"]
+                )
+            )
+        ),
     }
 )
 

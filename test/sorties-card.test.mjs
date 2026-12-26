@@ -143,6 +143,54 @@ test("one subscription for all the cards of a place, closed with the last one", 
   assert.ok(mc.store.places.get("calendar.outings").data);
 });
 
+test("a refused subscription is asked again, and a new connection takes a new one", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  globalThis.cardTimers = true;
+  t.after(() => delete globalThis.cardTimers);
+  const flush = () => new Promise((r) => setImmediate(r));
+  mc.store.places.clear();
+  const { connection } = mockHass();
+  const ready = new Set();
+  let up = false;
+  let asked = 0;
+  const hass = {
+    connection: {
+      addEventListener: (_, fn) => ready.add(fn),
+      removeEventListener: (_, fn) => ready.delete(fn),
+      async subscribeMessage(receive, _message, options) {
+        asked++;
+        assert.equal(options.resubscribe, false);
+        if (!up) throw { code: "unknown_command" };
+        return connection.subscribeMessage(receive);
+      },
+    },
+  };
+  const place = () => mc.store.places.get("calendar.outings");
+  const off = mc.follow(hass, "calendar.outings", () => {});
+  await flush();
+  assert.ok(place().error);
+  up = true;
+  t.mock.timers.tick(5000);
+  await flush();
+  assert.equal(asked, 2);
+  assert.ok(place().data && !place().error);
+  t.mock.timers.tick(600000);
+  assert.equal(asked, 2, "taken: no longer asked");
+  for (const fn of [...ready]) fn();
+  await flush();
+  assert.equal(asked, 3);
+  assert.equal(ready.size, 1);
+  off();
+  await flush();
+  assert.equal(ready.size, 0);
+  // Left while refused: nothing goes on
+  up = false;
+  mc.follow(hass, "calendar.outings", () => {})();
+  await flush();
+  t.mock.timers.tick(600000);
+  assert.equal(asked, 4);
+});
+
 test("what comes from outside is escaped", async () => {
   const hass = mockHass();
   const evil = "<img src=x>";

@@ -1,11 +1,11 @@
 """What the open data becomes."""
 
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 
-from custom_components.sorties_france.outings import distance, kind_of, read, weekend
+from custom_components.sorties_france.outings import distance, kind_of, nearest, read, weekend
 
 from .common import HOME, event, events, slot
 
@@ -70,6 +70,53 @@ def test_odd_answers_are_left_out_not_raised():
 )
 def test_kinds(title, keywords, kind):
     assert kind_of(title, keywords) == kind
+
+
+def every(days):
+    """An event on the days of June 2026 told by their numbers, May and July included (0 is 31 May)."""
+    first = datetime.fromisoformat("2026-05-31T09:00:00+02:00")
+    slots = [
+        {"begin": (first + timedelta(days=d)).isoformat(), "end": (first + timedelta(days=d, hours=2)).isoformat()}
+        for d in days
+    ]
+    return event("r", "Marché", *slots)
+
+
+def test_a_weekly_market_is_not_an_exhibition():
+    weekly = outings([every(range(-29, 60, 7))])
+    assert [(o.start.day, o.long_run) for o in weekly] == [(13, False), (20, False)]
+    # Two days a week neither; every day but Monday and Tuesday is one, to its last day.
+    assert not any(o.long_run for o in outings([every([13, 14, 20, 21])]))
+    assert all(o.long_run for o in outings([every([10, 11, 12, 13, 14, 17, 18, 19, 20, 21])]))
+
+
+def test_too_many_outings_leave_every_day_its_nearest():
+    items = [event(str(i), "Concert", slot(10 + i % 3, 20), north=i / 10000) for i in range(90)]
+    items += [event(f"s{i}", "Fête", slot(13, 15), north=i / 1000) for i in range(10)]
+    found = outings(items)
+    assert nearest(found, 100, START.tzinfo) == found
+    kept = nearest(found, 40, START.tzinfo)
+    assert [sum(o.start.day == day for o in kept) for day in (10, 11, 12, 13)] == [10, 10, 10, 10]
+    assert max(o.km for o in kept if o.start.day == 10) < min(
+        o.km for o in found if o.start.day == 10 and o not in kept
+    )
+    assert kept == sorted(kept, key=lambda o: (o.start, o.long_run, o.km))
+
+
+@pytest.mark.parametrize(
+    ("title", "kind"),
+    [
+        ("Marche gourmande", "nature"),
+        ("Marché gourmand", "market"),
+        ("MARCHE DE NOEL", "market"),
+        ("Marche\u0301 aux fleurs", "market"),
+        ("Opération portes ouvertes", "visit"),
+        ("Un opéra pour tous", "music"),
+        ("Marche nordique", "sport"),
+    ],
+)
+def test_words_that_look_alike(title, kind):
+    assert kind_of(title) == kind
 
 
 def test_the_weekend_and_what_is_left_of_it():

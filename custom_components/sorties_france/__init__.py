@@ -13,9 +13,10 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
-from .const import CARD_FILENAME, DOMAIN, FRONTEND_URL
+from .const import CARD_FILENAME, DOMAIN, FRONTEND_URL, SIGNAL_LOADED
 from .coordinator import SortiesConfigEntry, SortiesCoordinator, store_of
 from .websocket import ws_subscribe
 
@@ -91,6 +92,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SortiesConfigEntry) -> b
     entry.runtime_data = coordinator
     coordinator.async_follow_time()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_dispatcher_send(hass, SIGNAL_LOADED, entry.entry_id, coordinator)
     return True
 
 

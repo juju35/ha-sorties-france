@@ -64,7 +64,9 @@ export const load = (names) => {
       },
     },
     setInterval: () => 0,
-    setTimeout: () => 0,
+    // Real ones (or a test's mocks) when the test asks for them, so that none keeps the others waiting.
+    setTimeout: (...args) => (globalThis.cardTimers ? setTimeout(...args) : 0),
+    clearTimeout: (id) => clearTimeout(id),
     clearInterval() {},
     Intl,
     Date,

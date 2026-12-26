@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import datetime, timedelta
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.calendar import DOMAIN as CALENDAR_DOMAIN
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_ENTITY_ID, CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import ATTR_ENTITY_ID, CONF_LATITUDE, CONF_LONGITUDE, STATE_UNAVAILABLE
 from homeassistant.core import Context, HomeAssistant, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
@@ -19,6 +21,8 @@ from homeassistant.util import dt as dt_util
 
 from .api import SortiesApi, SortiesError
 from .const import (
+    ADDED_CHECK,
+    ADDED_GRACE,
     CONF_CALENDAR,
     CONF_DAYS,
     CONF_RADIUS,
@@ -54,8 +58,10 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         self.days = int(entry.options.get(CONF_DAYS, DEFAULT_DAYS))
         self.target: str | None = entry.options.get(CONF_CALENDAR) or None
         self._store = store_of(hass, entry.entry_id)
-        # The outings added, with when they end.
-        self.added: dict[str, str] = {}
+        # The outings added: which calendar, the title and the dates of the event there, and when it was added.
+        self.added: dict[str, dict[str, str]] = {}
+        self._adding = asyncio.Lock()
+        self._checked_at: datetime | None = None
         self._read_at: datetime | None = None
         self._misses = 0
 
@@ -63,7 +69,7 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         """Read the outings added, those over forgotten."""
         now = dt_util.utcnow().isoformat()
         added = (await self._store.async_load() or {}).get("added", {})
-        self.added = {key: end for key, end in added.items() if end > now}
+        self.added = {key: event for key, event in added.items() if event["end"] > now}
 
     @callback
     def async_follow_time(self) -> None:
@@ -72,6 +78,7 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         @callback
         def _count(_: datetime) -> None:
             self.async_update_listeners()
+            self.async_check_added()
 
         self.config_entry.async_on_unload(async_track_time_change(self.hass, _count, minute=0, second=5))
 
@@ -106,8 +113,11 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         outing = next((o for o in self.data or [] if o.id == outing_id), None)
         if outing is None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_outing")
-        if outing_id in self.added:
-            return
+        async with self._adding:
+            if outing_id not in self.added:
+                await self._async_create(outing, target, context)
+
+    async def _async_create(self, outing: Outing, target: str, context: Context) -> None:
         about = "\n\n".join(part for part in (outing.about, outing.conditions, outing.url) if part)
         await self.hass.services.async_call(
             CALENDAR_DOMAIN,
@@ -123,6 +133,63 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
             blocking=True,
             context=context,
         )
-        self.added[outing_id] = dt_util.as_utc(outing.end).isoformat()
+        self.added[outing.id] = {
+            "calendar": target,
+            "title": outing.title,
+            "start": dt_util.as_utc(outing.start).isoformat(),
+            "end": dt_util.as_utc(outing.end).isoformat(),
+            "at": dt_util.utcnow().isoformat(),
+        }
+        await self._async_added_changed()
+
+    async def _async_added_changed(self) -> None:
         await self._store.async_save({"added": self.added})
         self.async_update_listeners()
+
+    @callback
+    def async_check_added(self) -> None:
+        """Look, in the background, whether the outings added are still in their calendar."""
+        now = dt_util.utcnow()
+        if not self.added or (self._checked_at and now - self._checked_at < ADDED_CHECK):
+            return
+        self._checked_at = now
+        self.config_entry.async_create_background_task(self.hass, self.async_forget_removed(), f"{DOMAIN} added")
+
+    async def async_forget_removed(self) -> None:
+        """Forget the outings whose event was deleted from the calendar: they can be added again."""
+        before = (dt_util.utcnow() - ADDED_GRACE).isoformat()
+        gone = [
+            key for key, event in list(self.added.items()) if event["at"] < before and await self._async_gone(event)
+        ]
+        if gone:
+            self.added = {key: event for key, event in self.added.items() if key not in gone}
+            await self._async_added_changed()
+
+    async def _async_gone(self, event: dict[str, str]) -> bool:
+        """Is the event no longer there? Not when nothing answers, nor when it was only moved or renamed."""
+        target = event["calendar"]
+        start, end = (datetime.fromisoformat(event[key]) for key in ("start", "end"))
+        day = timedelta(days=1)
+        state = self.hass.states.get(target)
+        if state is None or state.state == STATE_UNAVAILABLE:
+            return False
+        try:
+            answer = await self.hass.services.async_call(
+                CALENDAR_DOMAIN,
+                "get_events",
+                {
+                    ATTR_ENTITY_ID: target,
+                    "start_date_time": (start - day).isoformat(),
+                    "end_date_time": (end + day).isoformat(),
+                },
+                blocking=True,
+                return_response=True,
+            )
+        except (HomeAssistantError, vol.Invalid) as err:
+            _LOGGER.debug("The events added could not be looked for: %s", type(err).__name__)
+            return False
+        events = ((answer or {}).get(target) or {}).get("events")
+        return events is not None and not any(
+            found.get("summary") == event["title"] or dt_util.parse_datetime(str(found.get("start"))) == start
+            for found in events
+        )

@@ -8,4 +8,4 @@
 - A calendar entity with the outings, and sensors for how many are left today and this weekend
 - `custom:sorties-card` and `custom:sorties-mini-card`, shipped with the integration: day by day, with filters for the weekend, children and the distance
 - A button and an action that add an outing to one of your calendars
-- Illustrated header: a village square with today's date on its notice board, by day and by night
+- Illustrated header: a village square with the date of the next outing on its notice board, by day and by night

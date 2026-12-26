@@ -35,7 +35,7 @@ Home Assistant integration that answers **"what shall we do this weekend?"** in 
 - The exhibitions and other long events come last in their day and stay out of the calendar, which they would fill
 - **Sensors**: how many outings today and this weekend
 - `custom:sorties-card` and `custom:sorties-mini-card`, **shipped with the integration** and loaded automatically, with a visual editor
-- **Illustrated header**: a village square with its bandstand, its market and today's date on the notice board; night with a dark theme
+- **Illustrated header**: a village square with its bandstand, its market and the date of the next outing on the notice board; night with a dark theme
 - **No account, no key**. Several places can be followed
 - English, French, German, Spanish, Serbian (Cyrillic and Latin), Italian, Dutch, Portuguese, Polish, Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek
 
@@ -142,7 +142,7 @@ The names below are for a place called *Sorties*, in English; the ids follow the
 
 ### Action
 
-`sorties_france.add_to_calendar` writes an outing in a calendar, the one of the options unless told. `event` is the `uid` the calendar of the outings gives. An outing already added is not added twice.
+`sorties_france.add_to_calendar` writes an outing in a calendar, the one of the options unless told. `event` is the `uid` the calendar of the outings gives. An outing already added is not added twice; delete its event from the calendar and it can be added again, within the hour.
 
 ```yaml
 automation:
@@ -167,7 +167,8 @@ automation:
 
 - **For children** keeps the outings whose age is given and under 13. An outing without an age says nothing about it and is left out of this filter.
 - **Kind** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title and the keywords.
-- An event on more than 3 days is taken for an exhibition.
+- An event on more than 3 days of the same week is taken for an exhibition; a market every Saturday is not.
+- The card shows the next 14 days with an outing. Where there are more than 1,000 outings, each day keeps the nearest ones.
 - When the open data does not answer, what was known stays for two days; it is asked again after 30 minutes, then less and less often.
 
 ### Diagnostics

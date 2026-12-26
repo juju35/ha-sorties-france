@@ -8,14 +8,14 @@ from datetime import datetime, timedelta
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import Context, HomeAssistant
+from homeassistant.core import Context, HomeAssistant, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
 
 from custom_components.sorties_france.api import PAGE_SIZE, SortiesApi, SortiesError
-from custom_components.sorties_france.const import DOMAIN, UPDATE_INTERVAL
+from custom_components.sorties_france.const import ADDED_GRACE, DOMAIN, UPDATE_INTERVAL
 from custom_components.sorties_france.diagnostics import async_get_config_entry_diagnostics
 
 from .common import entry_of, event, setup, slot
@@ -143,6 +143,65 @@ async def test_a_push_only_for_what_changes(hass: HomeAssistant, portal, hass_ws
     portal.events = portal.events[:1]
     await coordinator.async_refresh()
     assert len((await client.receive_json())["event"]["outings"]) == 1
+
+
+async def test_the_cards_follow_a_change_of_options(hass: HomeAssistant, portal, hass_ws_client) -> None:
+    entry = entry_of()
+    await setup(hass, entry)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/subscribe", "entity_id": CALENDAR})
+    assert (await client.receive_json())["success"]
+    assert (await client.receive_json())["event"]["radius"] == 20
+    old = entry.runtime_data
+    hass.config_entries.async_update_entry(entry, options={"radius": 3})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert (await client.receive_json())["event"]["radius"] == 3
+    # The new place alone is followed, until the card leaves.
+    assert not old._listeners
+    followed = len(entry.runtime_data._listeners)
+    await client.send_json_auto_id({"type": "unsubscribe_events", "subscription": 1})
+    assert (await client.receive_json())["success"]
+    assert len(entry.runtime_data._listeners) == followed - 1
+
+
+async def test_a_card_ahead_of_the_place(hass: HomeAssistant, portal, hass_ws_client) -> None:
+    entry = entry_of()
+    await setup(hass, entry)
+    await hass.config_entries.async_unload(entry.entry_id)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/subscribe", "entity_id": CALENDAR})
+    assert (await client.receive_json())["success"]
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert (await client.receive_json())["event"]["outings"]
+
+
+async def test_an_event_deleted_can_be_added_again(hass: HomeAssistant, portal, freezer) -> None:
+    coordinator = await setup(hass, entry_of(calendar=TARGET))
+    async_mock_service(hass, "calendar", "create_event")
+    outing = next(o for o in coordinator.data if o.uid == "2")
+    data = {"entity_id": CALENDAR, "event": outing.id}
+    await hass.services.async_call(DOMAIN, "add_to_calendar", data, blocking=True)
+    there = {"summary": outing.title, "start": outing.start.isoformat()}
+    answer = {TARGET: {"events": []}}
+    asked = async_mock_service(hass, "calendar", "get_events", response=answer, supports_response=SupportsResponse.ONLY)
+
+    async def kept() -> bool:
+        await coordinator.async_forget_removed()
+        return outing.id in coordinator.added
+
+    # Just added: some calendars take a while to show it. Without its calendar, nothing is known.
+    assert await kept()
+    freezer.tick(ADDED_GRACE * 2)
+    assert await kept() and not asked
+    hass.states.async_set(TARGET, "unavailable")
+    assert await kept() and not asked
+    hass.states.async_set(TARGET, "off")
+    # There, renamed, or moved
+    for found in (there, {**there, "summary": "Contes"}, {**there, "start": "2026-06-13T17:00:00+02:00"}):
+        answer[TARGET]["events"] = [found]
+        assert await kept()
+    answer[TARGET]["events"] = [{"summary": "Dentiste", "start": "2026-06-13T09:00:00+02:00"}]
+    assert not await kept()
 
 
 async def test_what_was_known_stays_a_while(hass: HomeAssistant, portal, freezer) -> None:

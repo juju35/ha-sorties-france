@@ -27,7 +27,8 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     for kind, words in (
         (
             "market",
-            r"marches? (?!nordique|aux? flambeaux)|marches?$|brocante|vide[- ]grenier|braderie|foire|puces\b"
+            r"halles?\b|marches? (?:de noel|de producteurs|des producteurs|aux puces|artisanal|fermier|nocturne)"
+            r"|brocante|vide[- ]grenier|braderie|foire|puces\b"
             r"|bourse (?:aux|d)",
         ),
         ("workshop", r"ateliers?|stages?\b|initiation|cours\b|fabri(?:que|cation)|bricol|poterie|couture|cuisine"),
@@ -37,7 +38,7 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ),
         (
             "music",
-            r"concerts?|musi(?:que|cal)|fanfare|chorale?|orchestre|opera|jazz|rock\b|dj\b"
+            r"concerts?|musi(?:que|cal)|fanfare|chorale?|orchestre|operas?\b|jazz|rock\b|dj\b"
             r"|recital|bal\b|chansons?|fest[- ]noz",
         ),
         ("show", r"theatre|spectacles?|cirque|marionnettes?|danse|humour|magie|clowns?|ballet|improvisation"),
@@ -47,7 +48,10 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
             "sport",
             r"course\b|trail|sports?|match|tournoi|randonnee velo|velo|yoga|marche nordique|escalade|natation|football",
         ),
-        ("nature", r"balades?|randonnees?|nature|jardins?|oiseaux|foret|promenades?|sortie nature|plantes?|astronomie"),
+        (
+            "nature",
+            r"balades?|randonnees?|marches?\b|nature|jardins?|oiseaux|foret|promenades?|plantes?|astronomie",
+        ),
         ("visit", r"visites?|patrimoine|chateau|decouverte|portes ouvertes"),
         ("talk", r"conferences?|debats?|rencontres?|cafe\b|table ronde|seminaire|reunion"),
         ("party", r"fetes?|festival|carnaval|feu d'artifice|noel|kermesse|animations?|jeux?\b|loto\b"),
@@ -110,7 +114,9 @@ def distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _plain(text: str) -> str:
-    folded = unicodedata.normalize("NFD", text.casefold().replace("’", "'"))
+    text = unicodedata.normalize("NFC", text).casefold().replace("’", "'")
+    # Without its accent, « marché » (a market) would read « marche » (a walk)
+    folded = unicodedata.normalize("NFD", text.replace("marché", "halle"))
     return "".join(c for c in folded if not unicodedata.combining(c))
 
 
@@ -186,7 +192,7 @@ def _outings_of(
     if km > radius:
         return []
     dates = _dates(event)
-    long_run = len({begin.date() for begin, _ in dates}) > LONG_RUN_DAYS
+    days = {begin.date() for begin, _ in dates}
     url = str(event.get("canonicalurl") or "")
     place, city = _text(event.get("location_name")), _text(event.get("location_city"))
     shared: dict[str, Any] = {
@@ -202,9 +208,32 @@ def _outings_of(
         "conditions": _text(event.get("conditions_fr")),
         "url": url if url.startswith("https://") else "",
         "full": status == FULL,
-        "long_run": long_run,
     }
-    return [Outing(start=begin, end=over, **shared) for begin, over in dates if over > start and begin < end]
+    return [
+        Outing(start=begin, end=over, long_run=_runs(days, begin.date()), **shared)
+        for begin, over in dates
+        if over > start and begin < end
+    ]
+
+
+def _runs(days: set[date], day: date) -> bool:
+    """Is an event there nearly every day around this one? A market every Saturday, all year long, is not."""
+    return sum(day + timedelta(days=n) in days for n in range(-3, 4)) > LONG_RUN_DAYS
+
+
+def nearest(outings: list[Outing], most: int, zone: tzinfo) -> list[Outing]:
+    """All of them, or as many of each day as fit in `most`: the nearest, the exhibitions last. No day goes missing."""
+    if len(outings) <= most:
+        return outings
+    days: dict[date, list[Outing]] = {}
+    for outing in sorted(outings, key=lambda o: (o.long_run, o.km)):
+        days.setdefault(outing.start.astimezone(zone).date(), []).append(outing)
+    ranked = sorted(
+        ((rank, day, outing) for day, of_day in days.items() for rank, outing in enumerate(of_day)),
+        key=lambda item: item[:2],
+    )
+    kept = {outing.id for _, _, outing in ranked[:most]}
+    return [outing for outing in outings if outing.id in kept]
 
 
 def read(

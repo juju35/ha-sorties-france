@@ -27,9 +27,11 @@ custom_components/sorties_france/
 - The place is rounded to 2 decimals before it is sent; errors of aiohttp hold the address asked: `api.py` replaces
   them (`from None`).
 - An event has several dates (`timings`): one Outing per date, its `id` is the event and the date.
-- Cancelled, postponed and online events are left out. More than 3 days: `long_run`, in the cards only.
+- Cancelled, postponed and online events are left out. More than 3 days within a week: `long_run`, in the cards only.
 - Only an `https` page goes to the cards, which check it again.
 - `add_to_calendar` calls `calendar.create_event` with the context of the caller, so their permissions apply.
+- `sorties_france/subscribe` follows the place across the reloads of its entry (`SIGNAL_LOADED`): each has its own coordinator.
+- An outing added is looked for in its calendar (`async_check_added`): deleted there, it can be added again.
 - The cards follow one subscription per place and keep what was received between two views: a card filled late would move
   the page (`test/scroll.test.mjs`).
 
