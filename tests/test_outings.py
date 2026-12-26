@@ -125,6 +125,9 @@ def test_too_many_outings_leave_every_day_its_nearest():
         ("Un opéra pour tous", "music"),
         ("Marche nordique", "sport"),
         ("Travaux en cours", "other"),
+        ("New Year Comedy Club", "show"),
+        ("Réveillon sur la Seine", "party"),
+        ("Dîner croisière", "visit"),
     ],
 )
 def test_words_that_look_alike(title, kind):

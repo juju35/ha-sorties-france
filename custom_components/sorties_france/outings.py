@@ -39,9 +39,12 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         (
             "music",
             r"concerts?|musi(?:que|cal)|fanfare|chorale?|orchestre|operas?\b|jazz|rock\b|dj\b"
-            r"|recital|bal\b|chansons?|fest[- ]noz",
+            r"|recital|gospel|symphon|quatuor|en tournee|live\b|bal\b|chansons?|fest[- ]noz",
         ),
-        ("show", r"theatre|spectacles?|cirque|marionnettes?|danse|humour|magie|clowns?|ballet|improvisation"),
+        (
+            "show",
+            r"theatre|spectacles?|cirque|marionnettes?|danse|humour|humoriste|comed(?:ie|y|ien)|stand[- ]up|one[- ](?:wo)?man|cabaret|magie|clowns?|ballet|improvisation",
+        ),
         ("cinema", r"cine|films?\b|projection|court[- ]metrages?"),
         ("exhibition", r"expo|musees?|vernissage|galerie|peinture|photograph|sculpture"),
         (
@@ -52,9 +55,12 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
             "nature",
             r"balades?|randonnees?|marches?\b|nature|jardins?|oiseaux|foret|promenades?|plantes?|astronomie",
         ),
-        ("visit", r"visites?|patrimoine|chateau|decouverte|portes ouvertes"),
+        ("visit", r"visites?|croisieres?|patrimoine|chateau|decouverte|portes ouvertes"),
         ("talk", r"conferences?|debats?|rencontres?|cafe\b|table ronde|seminaire|reunion"),
-        ("party", r"fetes?|festival|carnaval|feu d'artifice|noel|kermesse|animations?|jeux?\b|loto\b"),
+        (
+            "party",
+            r"fetes?|festival|carnaval|reveillon|party\b|soiree dansante|feu d'artifice|noel|kermesse|animations?|jeux?\b|loto\b",
+        ),
     )
 )
 
@@ -89,7 +95,7 @@ INTERESTS: dict[str, str] = {
     "musique classique": r"musiques? (?:classique|baroque|de chambre)|symphon|orchestre|operas?\b|quatuor"
     r"|recital|philharmoni",
     "peinture et dessin": r"peinture|peindre|dessin(?:er|s)?\b|aquarelle|croquis|pastel\b|illustration",
-    "photographie": r"photo",
+    "photographie": r"photograph|photos?\b",
     "randonnée": r"randonnee|rando\b|balades?\b|marche nordique|trek",
     "rock et métal": r"rock\b|metal\b|punk\b|hard rock",
     "sciences": r"scien[ct]|chimie|physicien|mathematiques?|experiences? scientifiques?",
