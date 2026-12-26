@@ -43,7 +43,9 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ),
         (
             "show",
-            r"theatre|spectacles?|cirque|marionnettes?|danse|humour|humoriste|comed(?:ie|y|ien)|stand[- ]up|one[- ](?:wo)?man|cabaret|magie|clowns?|ballet|improvisation",
+            r"theatre|spectacles?|cirque|marionnettes?|danse|humour"
+            r"|humoriste|comed(?:ie|y|ien)|stand[- ]up|one[- ](?:wo)?man|cabaret"
+            r"|magie|clowns?|ballet|improvisation",
         ),
         ("cinema", r"cine|films?\b|projection|court[- ]metrages?"),
         ("exhibition", r"expo|musees?|vernissage|galerie|peinture|photograph|sculpture"),
@@ -59,7 +61,8 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("talk", r"conferences?|debats?|rencontres?|cafe\b|table ronde|seminaire|reunion"),
         (
             "party",
-            r"fetes?|festival|carnaval|reveillon|party\b|soiree dansante|feu d'artifice|noel|kermesse|animations?|jeux?\b|loto\b",
+            r"fetes?|festival|carnaval|reveillon|party\b|soiree dansante"
+            r"|feu d'artifice|noel|kermesse|animations?|jeux?\b|loto\b",
         ),
     )
 )
