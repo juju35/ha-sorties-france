@@ -22,8 +22,9 @@ let browser;
 let skip = false;
 before(async () => {
   try {
-    const { chromium } = await import("playwright");
-    browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    const { chromium, webkit } = await import("playwright");
+    // BROWSER=webkit: the same checks in Safari's engine
+    browser = process.env.BROWSER === "webkit" ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   } catch (err) {
     if (process.env.CI) throw err;
     skip = `Chromium not available: ${err.message.split("\n")[0]}`;

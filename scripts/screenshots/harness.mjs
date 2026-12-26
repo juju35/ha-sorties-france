@@ -56,6 +56,8 @@ const expectedChromium = () => {
 };
 
 export const launch = async ({ anyChromium = false } = {}) => {
+  // To look at Safari's rendering; the committed captures are Chromium's.
+  if (process.env.BROWSER === "webkit") return (await import("playwright")).webkit.launch();
   // --disable-partial-raster: whole tiles are repainted, so anti-aliased edges never depend on the frames drawn before.
   const browser = await chromium.launch({
     args: ["--disable-partial-raster"],

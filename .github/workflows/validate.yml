@@ -136,6 +136,26 @@ jobs:
       - name: Run card tests
         run: node --test test/*.test.mjs
 
+  card-tests-webkit:
+    name: Card tests (Safari's engine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The frontend files are assembled from src/ (scripts/build-frontend.mjs); they are not committed.
+      - name: Build the frontend
+        uses: ./.github/actions/build-frontend
+
+      - name: Install WebKit
+        run: npx playwright install --with-deps webkit
+
+      - name: Layout and scroll
+        run: node --test test/layout.test.mjs test/scroll.test.mjs
+        env:
+          BROWSER: webkit
+
   translation-split:
     name: Translation split
     runs-on: ubuntu-latest
