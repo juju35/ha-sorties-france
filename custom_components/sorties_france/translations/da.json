@@ -34,10 +34,14 @@
         "data": {
           "radius": "Afstand",
           "days": "Dage frem",
-          "calendar": "Kalender at føje til"
+          "calendar": "Kalender at føje til",
+          "kinds": "Typer",
+          "interests": "Interesser"
         },
         "data_description": {
-          "calendar": "Kortene har så en knap, der føjer en udflugt til denne kalender."
+          "calendar": "Kortene har så en knap, der føjer en udflugt til denne kalender.",
+          "kinds": "Kun disse typer. Ingen valgt: alle.",
+          "interests": "Vælg nogle, eller skriv dine egne ord på fransk som begivenhederne. Deres udflugter vises uanset type."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Denne udflugt findes ikke længere."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Markeder",
+        "workshop": "Workshops",
+        "reading": "Læsning og fortælling",
+        "music": "Musik",
+        "show": "Forestillinger",
+        "cinema": "Biograf",
+        "exhibition": "Udstillinger",
+        "sport": "Sport",
+        "nature": "Natur og gåture",
+        "visit": "Rundvisninger",
+        "talk": "Foredrag",
+        "party": "Fester og spil",
+        "other": "Andet"
+      }
     }
   }
 }

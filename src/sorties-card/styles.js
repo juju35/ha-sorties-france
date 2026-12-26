@@ -176,6 +176,8 @@ export const CARD_STYLE = `
   .fpill:hover { background: color-mix(in srgb, var(--cc-sleep) 8%, transparent); }
   .fpill.on { --c: var(--cc-sleep); color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
   .fpill .icon { width: 16px; height: 16px; }
+  .fpill .turn { display: grid; margin: 0 -4px 0 -2px; } .fpill .turn.up { transform: rotate(180deg); }
+  .fpills.types { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--divider-color, rgba(127, 127, 127, .2)); }
   /* A column per day once two of them fit. */
   .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px 16px; align-items: start; }
   .days:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }

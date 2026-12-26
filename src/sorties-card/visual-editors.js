@@ -2,7 +2,7 @@
 // Visual editors (ha-form)
 // ---------------------------------------------------------------------------
 import { lang, t } from "./helpers.js";
-import { distancesOf, placesOf } from "./outing-data.js";
+import { distancesOf, KINDS, placesOf } from "./outing-data.js";
 
 // Options on by default (left out of the YAML while on).
 export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_filters", "weekend", "illustration", "zoom"];
@@ -50,6 +50,7 @@ export class SortiesCardEditor extends HTMLElement {
           },
         ],
       },
+      { name: "kinds", selector: { select: { mode: "dropdown", multiple: true, options: KINDS.map((k) => ({ value: k, label: tr(`k_${k}`) })) } } },
       { type: "grid", name: "", schema: toggles.map((name) => ({ name, selector: { boolean: {} } })) },
       {
         name: "language",
@@ -71,6 +72,7 @@ export class SortiesCardEditor extends HTMLElement {
             v === "" ||
             v === undefined ||
             v === null ||
+            (Array.isArray(v) && !v.length) ||
             (ON_BY_DEFAULT.includes(k) && v === true) ||
             (k === "children" && v === false) ||
             (k in DEFAULTS && DEFAULTS[k] === v)

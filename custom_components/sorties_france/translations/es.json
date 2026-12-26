@@ -34,10 +34,14 @@
         "data": {
           "radius": "Distancia",
           "days": "Días por delante",
-          "calendar": "Calendario donde añadir"
+          "calendar": "Calendario donde añadir",
+          "kinds": "Tipos",
+          "interests": "Intereses"
         },
         "data_description": {
-          "calendar": "Las tarjetas tienen entonces un botón que añade una salida a este calendario."
+          "calendar": "Las tarjetas tienen entonces un botón que añade una salida a este calendario.",
+          "kinds": "Solo estos tipos. Ninguno elegido: todos.",
+          "interests": "Elija algunos o escriba sus propias palabras, en francés como los eventos. Sus salidas se muestran sea cual sea su tipo."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Esta salida ya no existe."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Mercados",
+        "workshop": "Talleres",
+        "reading": "Lectura y cuentos",
+        "music": "Música",
+        "show": "Espectáculos",
+        "cinema": "Cine",
+        "exhibition": "Exposiciones",
+        "sport": "Deporte",
+        "nature": "Naturaleza y paseos",
+        "visit": "Visitas",
+        "talk": "Charlas",
+        "party": "Fiestas y juegos",
+        "other": "Otros"
+      }
     }
   }
 }

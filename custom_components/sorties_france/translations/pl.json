@@ -34,10 +34,14 @@
         "data": {
           "radius": "Odległość",
           "days": "Dni naprzód",
-          "calendar": "Kalendarz do dodawania"
+          "calendar": "Kalendarz do dodawania",
+          "kinds": "Rodzaje",
+          "interests": "Zainteresowania"
         },
         "data_description": {
-          "calendar": "Karty mają wtedy przycisk, który dodaje wyjście do tego kalendarza."
+          "calendar": "Karty mają wtedy przycisk, który dodaje wyjście do tego kalendarza.",
+          "kinds": "Tylko te rodzaje. Żaden nie wybrany: wszystkie.",
+          "interests": "Wybierz niektóre lub wpisz własne słowa, po francusku jak wydarzenia. Ich wyjścia są pokazywane bez względu na rodzaj."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Tego wyjścia już nie ma."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Targi",
+        "workshop": "Warsztaty",
+        "reading": "Czytanie i opowieści",
+        "music": "Muzyka",
+        "show": "Spektakle",
+        "cinema": "Kino",
+        "exhibition": "Wystawy",
+        "sport": "Sport",
+        "nature": "Przyroda i spacery",
+        "visit": "Zwiedzanie",
+        "talk": "Spotkania",
+        "party": "Zabawy i gry",
+        "other": "Inne"
+      }
     }
   }
 }

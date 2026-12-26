@@ -1,11 +1,22 @@
 """What the open data becomes."""
 
 import json
+import re
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
-from custom_components.sorties_france.outings import distance, kind_of, nearest, read, weekend
+from custom_components.sorties_france.outings import (
+    INTERESTS,
+    KIND_NAMES,
+    Taste,
+    distance,
+    kind_of,
+    nearest,
+    read,
+    weekend,
+)
 
 from .common import HOME, event, events, slot
 
@@ -113,10 +124,48 @@ def test_too_many_outings_leave_every_day_its_nearest():
         ("Opération portes ouvertes", "visit"),
         ("Un opéra pour tous", "music"),
         ("Marche nordique", "sport"),
+        ("Travaux en cours", "other"),
     ],
 )
 def test_words_that_look_alike(title, kind):
     assert kind_of(title) == kind
+
+
+def test_the_types_and_the_interests_chosen():
+    items = [
+        event("jazz", "Concert de jazz"),
+        event("rock", "Concert", keywords_fr=["rock"]),
+        event("stars", "Soirée au jardin", description_fr="Une nuit d'astronomie au télescope"),
+        event("wine", "Rencontre", keywords_fr=["Œnologie"]),
+        event("box", "Salon Lego", description_fr="Des briques"),
+        event("late", "Spectacle en train de naître"),
+    ]
+    for item in items:
+        item["timings"] = json.dumps([slot(12, 9)])
+
+    def kept(kinds=(), interests=()):
+        return {o.uid for o in read(items, PLACE, 20, START, END, Taste.of(kinds, interests))}
+
+    assert len(kept()) == 6
+    assert kept(["music"]) == {"jazz", "rock"}
+    assert kept([], ["astronomie", "vin"]) == {"stars", "wine"}
+    # Either is enough; one's own words, whatever their case, accents and plural, but whole.
+    assert kept(["music"], ["astronomie"]) == {"jazz", "rock", "stars"}
+    assert kept([], ["LEGOS"]) == {"box"} and kept([], ["télescopes"]) == {"stars"}
+    assert kept([], ["leg"]) == set() and kept([], ["("]) == set() and len(kept([], [" "])) == 6
+    assert kept([], ["trains et véhicules anciens"]) == set()
+
+
+def test_every_type_has_its_name_everywhere():
+    root = Path(__file__).parents[1]
+    card = (root / "src/sorties-card/outing-data.js").read_text()
+    listed = card.split("export const KINDS = [", 1)[1].split("]", 1)[0]
+    assert tuple(re.findall(r'"(\w+)"', listed)) == KIND_NAMES
+    for path in (root / "custom_components/sorties_france/translations").glob("*.json"):
+        assert set(json.loads(path.read_text())["selector"]["kinds"]["options"]) == set(KIND_NAMES), path.stem
+    # Each interest offered finds its own name.
+    for name in INTERESTS:
+        assert Taste.of([], [name]).wants("other", name), name
 
 
 def test_the_weekend_and_what_is_left_of_it():

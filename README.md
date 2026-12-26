@@ -28,7 +28,8 @@ Home Assistant integration that answers **"what shall we do this weekend?"** in 
 ## Features
 
 - **Day by day**: the hour, the place, the distance and the ages of each outing; a column per day on a wide card
-- **Filters** at a tap: this weekend, for children, how far
+- **Your interests**: choose the types of outings you like, and interests from a list or in your own words; the rest is left out of the calendar, the sensors and the cards
+- **Filters** at a tap: this weekend, for children, types of outings, how far
 - **Add to your calendar** in one tap, a tick showing what is already in it
 - **The details** of an outing: what it is about, the conditions, its page on OpenAgenda
 - **A calendar of Home Assistant**: the outings also show in its calendar page, in the calendar cards and in your automations
@@ -85,7 +86,8 @@ If your dashboards are in YAML mode, the cards are loaded on every page without 
 
 1. **Settings → Devices & services → Add integration → Sorties France**: a name and a place, your home by default.
 2. **Configure**: how far to look (20 km by default, up to 60), how many days ahead (14 by default, up to 60), and the **calendar to add to**. Without one, the cards have no button to add an outing.
-3. **Reconfigure** changes the place.
+3. **Types** and **Interests**, in the same options: an outing of a chosen type, *or* with the words of an interest in its title, keywords or description, is kept. Nothing chosen: everything is. The interests are in French, as the events are; type your own words if one is missing (*accordéon*, *Lego*…).
+4. **Reconfigure** changes the place.
 
 The place is sent **rounded to about a kilometre** to `public.opendatasoft.com`, which hosts the open data, over HTTPS. Nothing else is sent, and to nobody else.
 
@@ -108,6 +110,7 @@ type: custom:sorties-card
 title: Outings
 weekend: true
 children: false
+kinds: []
 show_filters: true
 show_title: true
 show_subtitle: true
@@ -121,6 +124,7 @@ illustration_theme: auto
 | `title` | string | Outings (translated) | Both: title of the card |
 | `weekend` | boolean | `true` | Both: this weekend only, until the filter is tapped |
 | `children` | boolean | `false` | Both: for children only, until the filter is tapped |
+| `kinds` | list | all | Both: these types only, until the filter is tapped: `market`, `workshop`, `reading`, `music`, `show`, `cinema`, `exhibition`, `sport`, `nature`, `visit`, `talk`, `party`, `other` |
 | `distance` | number | the one of the integration | Both: no further than this, in kilometres, until the filter is tapped |
 | `show_filters` | boolean | `true` | Both: the filters |
 | `show_title` | boolean | `true` | Both: show the title |
@@ -166,7 +170,7 @@ automation:
 ### How it works
 
 - **For children** keeps the outings whose age is given and under 13. An outing without an age says nothing about it and is left out of this filter.
-- **Kind** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title and the keywords.
+- **Type** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title, then of the keywords and the description. *Other* holds what no word tells.
 - An event on more than 3 days of the same week is taken for an exhibition; a market every Saturday is not.
 - Around a big city with more than 1,500 events, they are read within a shorter distance, the one the card then tells.
 - The card shows the next 14 days with an outing. Where there are more than 1,000 outings, each day keeps the nearest ones.
@@ -209,6 +213,12 @@ The details of an outing:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-detail.png" alt="the details of an outing" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-detail-dark.png" alt="the details of an outing, dark theme" width="400"> |
+
+The types of outings, two of them chosen:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-types.png" alt="the types of outings" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-types-dark.png" alt="the types of outings, dark theme" width="400"> |
 
 Classic header (`illustration: false`), for children:
 

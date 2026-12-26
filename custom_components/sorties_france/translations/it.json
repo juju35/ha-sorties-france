@@ -34,10 +34,14 @@
         "data": {
           "radius": "Distanza",
           "days": "Giorni a venire",
-          "calendar": "Calendario a cui aggiungere"
+          "calendar": "Calendario a cui aggiungere",
+          "kinds": "Tipi",
+          "interests": "Interessi"
         },
         "data_description": {
-          "calendar": "Le schede hanno allora un pulsante che aggiunge un'uscita a questo calendario."
+          "calendar": "Le schede hanno allora un pulsante che aggiunge un'uscita a questo calendario.",
+          "kinds": "Solo questi tipi. Nessuno scelto: tutti.",
+          "interests": "Scegline alcuni o scrivi le tue parole, in francese come gli eventi. Le loro uscite sono mostrate qualunque sia il tipo."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Questa uscita non esiste più."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Mercati",
+        "workshop": "Laboratori",
+        "reading": "Lettura e racconti",
+        "music": "Musica",
+        "show": "Spettacoli",
+        "cinema": "Cinema",
+        "exhibition": "Mostre",
+        "sport": "Sport",
+        "nature": "Natura e passeggiate",
+        "visit": "Visite",
+        "talk": "Incontri",
+        "party": "Feste e giochi",
+        "other": "Altro"
+      }
     }
   }
 }

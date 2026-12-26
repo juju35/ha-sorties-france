@@ -49,9 +49,17 @@ async def test_the_options(hass: HomeAssistant, portal) -> None:
     entry = entry_of()
     await setup(hass, entry)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    chosen = {"radius": 5, "days": 30, "calendar": "calendar.family"}
+    chosen = {
+        "radius": 5,
+        "days": 30,
+        "calendar": "calendar.family",
+        "kinds": ["music"],
+        "interests": ["jardinage", "producteurs"],
+    }
     await hass.config_entries.options.async_configure(result["flow_id"], chosen)
     await hass.async_block_till_done()
     coordinator = entry.runtime_data
     assert (coordinator.radius, coordinator.days, coordinator.target) == (5, 30, "calendar.family")
+    # The concert, and the market by one's own word.
+    assert {outing.uid for outing in coordinator.data} == {"1", "3"}
     assert ", 6km)" in portal.requests[-1]["where"]

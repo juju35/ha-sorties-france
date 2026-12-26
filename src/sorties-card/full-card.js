@@ -4,7 +4,7 @@
 import { IllustratedCard } from "./base-card.js";
 import { ICONS } from "./core.js";
 import { esc, svgIcon } from "./helpers.js";
-import { audienceOf, dayOf, daysOf, distancesOf, placesOf, plusDays } from "./outing-data.js";
+import { audienceOf, dayOf, daysOf, distancesOf, KINDS, placesOf, plusDays } from "./outing-data.js";
 import { follow, store } from "./store.js";
 
 // The outings of a day before "more", and the days shown.
@@ -21,6 +21,8 @@ export class SortiesCard extends IllustratedCard {
     super();
     // What the pills say, until the card leaves the page: the options otherwise.
     this._filters = {};
+    // The types unfolded under the pills.
+    this._typing = false;
     // The outings being added.
     this._adding = new Set();
     this._onData = () => this._dataChanged();
@@ -34,6 +36,7 @@ export class SortiesCard extends IllustratedCard {
   disconnectedCallback() {
     super.disconnectedCallback();
     this._filters = {};
+    this._typing = false;
     this._unfollow();
   }
 
@@ -87,6 +90,7 @@ export class SortiesCard extends IllustratedCard {
   _filter(name) {
     if (name in this._filters) return this._filters[name];
     if (name === "km") return Number(this._config.distance) || null;
+    if (name === "kinds") return [this._config.kinds ?? []].flat().filter((k) => KINDS.includes(k));
     return name === "weekend" ? this._config.weekend !== false : this._config.children === true;
   }
 
@@ -100,7 +104,7 @@ export class SortiesCard extends IllustratedCard {
     const outings = gone ? [] : (seen?.outings ?? []);
     const radius = seen?.radius ?? null;
     const km = this._filter("km") && radius && this._filter("km") < radius ? this._filter("km") : null;
-    const base = { now, zone, children: this._filter("children"), km };
+    const base = { now, zone, children: this._filter("children"), km, kinds: this._filter("kinds") };
     const weekend = this._filter("weekend");
     const days = daysOf(outings, { ...base, weekend });
     // What the header says does not follow the exhibitions, there every day
@@ -118,6 +122,8 @@ export class SortiesCard extends IllustratedCard {
       today: dayOf(now, zone),
       added: new Set(seen?.added),
       canAdd: !!seen?.can_add,
+      // The types there are, and those chosen: a pill does not leave because nothing is left behind it
+      types: KINDS.filter((k) => this._filter("kinds").includes(k) || outings.some((o) => o.kind === k)),
       byId: new Map(outings.map((o) => [o.id, o])),
     };
   }
@@ -218,7 +224,12 @@ export class SortiesCard extends IllustratedCard {
     const { radius, km } = this._data;
     const pill = (name, icon, text, on) => `<button class="fpill${on ? " on" : ""}" data-action="filter" data-arg="${name}" aria-pressed="${on}">${icon ? svgIcon(icon) : ""}<span>${esc(text)}</span></button>`;
     const far = radius && distancesOf(radius).length > 1 ? pill("km", ICONS.distance, this._km(km ?? radius), !!km) : "";
-    return `<div class="fpills">${pill("weekend", "", this._t("weekend"), this._filter("weekend"))}${pill("children", ICONS.child, this._t("children"), this._filter("children"))}${far}</div>`;
+    const { types } = this._data;
+    const chosen = this._filter("kinds");
+    const says = chosen.length === 1 ? this._t(`k_${chosen[0]}`) : `${this._t("kinds")}${chosen.length ? ` · ${this._num(chosen.length)}` : ""}`;
+    const type = types.length > 1 ? `<button class="fpill${chosen.length ? " on" : ""}" data-action="types" aria-expanded="${this._typing}">${svgIcon(ICONS.k_other)}<span>${esc(says)}</span><span class="turn${this._typing ? " up" : ""}">${svgIcon(ICONS.chevron)}</span></button>` : "";
+    const choice = type && this._typing ? `<div class="fpills types" role="group" aria-label="${esc(this._t("kinds"))}">${types.map((k) => `<button class="fpill${chosen.includes(k) ? " on" : ""}" data-key="t-${k}" data-action="type" data-arg="${k}" aria-pressed="${chosen.includes(k)}">${svgIcon(ICONS[`k_${k}`])}<span>${esc(this._t(`k_${k}`))}</span></button>`).join("")}</div>` : "";
+    return `<div class="fpills">${pill("weekend", "", this._t("weekend"), this._filter("weekend"))}${pill("children", ICONS.child, this._t("children"), this._filter("children"))}${type}${far}</div>${choice}`;
   }
 
   _body() {
@@ -255,7 +266,15 @@ export class SortiesCard extends IllustratedCard {
   _action(action, arg, ev) {
     if (action === "more") this._openDetail({ id: arg }, ev?.detail === 0);
     else if (action === "add") this._add(arg);
-    else if (action === "filter") {
+    else if (action === "types") {
+      this._typing = !this._typing;
+      this._redraw();
+    } else if (action === "type") {
+      const chosen = this._filter("kinds");
+      this._filters.kinds = chosen.includes(arg) ? chosen.filter((k) => k !== arg) : [...chosen, arg];
+      this._open = null;
+      this._redraw();
+    } else if (action === "filter") {
       if (arg === "km") {
         const all = distancesOf(this._data.radius);
         const at = all.indexOf(this._data.km ?? this._data.radius);

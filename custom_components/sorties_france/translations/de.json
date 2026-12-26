@@ -34,10 +34,14 @@
         "data": {
           "radius": "Entfernung",
           "days": "Tage im Voraus",
-          "calendar": "Kalender zum Hinzufügen"
+          "calendar": "Kalender zum Hinzufügen",
+          "kinds": "Arten",
+          "interests": "Interessen"
         },
         "data_description": {
-          "calendar": "Die Karten haben dann eine Taste, die einen Ausflug zu diesem Kalender hinzufügt."
+          "calendar": "Die Karten haben dann eine Taste, die einen Ausflug zu diesem Kalender hinzufügt.",
+          "kinds": "Nur diese Arten. Keine gewählt: alle.",
+          "interests": "Wählen Sie welche oder schreiben Sie eigene Wörter, auf Französisch wie die Veranstaltungen. Ihre Ausflüge werden unabhängig von der Art gezeigt."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Diesen Ausflug gibt es nicht mehr."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Märkte",
+        "workshop": "Workshops",
+        "reading": "Lesen und Erzählen",
+        "music": "Musik",
+        "show": "Aufführungen",
+        "cinema": "Kino",
+        "exhibition": "Ausstellungen",
+        "sport": "Sport",
+        "nature": "Natur und Spaziergänge",
+        "visit": "Führungen",
+        "talk": "Vorträge",
+        "party": "Feste und Spiele",
+        "other": "Andere"
+      }
     }
   }
 }

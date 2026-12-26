@@ -34,10 +34,14 @@
         "data": {
           "radius": "Distance",
           "days": "Jours à venir",
-          "calendar": "Agenda où ajouter"
+          "calendar": "Agenda où ajouter",
+          "kinds": "Types",
+          "interests": "Centres d'intérêt"
         },
         "data_description": {
-          "calendar": "Les cartes ont alors un bouton qui ajoute une sortie à cet agenda."
+          "calendar": "Les cartes ont alors un bouton qui ajoute une sortie à cet agenda.",
+          "kinds": "Ces types seulement. Aucun choisi : tous.",
+          "interests": "Choisissez-en ou écrivez vos propres mots, en français comme les événements. Leurs sorties sont montrées quel que soit leur type."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Cette sortie n'existe plus."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Marchés",
+        "workshop": "Ateliers",
+        "reading": "Lecture et contes",
+        "music": "Musique",
+        "show": "Spectacles",
+        "cinema": "Cinéma",
+        "exhibition": "Expositions",
+        "sport": "Sport",
+        "nature": "Nature et balades",
+        "visit": "Visites",
+        "talk": "Rencontres",
+        "party": "Fêtes et jeux",
+        "other": "Autres"
+      }
     }
   }
 }

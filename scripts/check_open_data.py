@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sys
 from collections import Counter
 from datetime import timedelta
@@ -20,7 +21,7 @@ from homeassistant.util import dt as dt_util
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from custom_components.sorties_france.api import FIELDS, SortiesApi
-from custom_components.sorties_france.outings import between, nearest, read, weekend
+from custom_components.sorties_france.outings import INTERESTS, Taste, _plain, between, nearest, read, weekend
 
 TOWNS = {"Paris": (48.86, 2.35), "Lyon": (45.76, 4.84), "Toulouse": (43.60, 1.44)}
 RADIUS = 20
@@ -52,6 +53,13 @@ async def main() -> int:
                 "days": len({o.start.astimezone(zone).date() for o in outings}),
             }
             print(town, json.dumps(shown, ensure_ascii=False))
+            # Which events each interest finds, and the words of the titles no type tells
+            tastes = {name: Taste.of([], [name]) for name in INTERESTS}
+            found = {name: len(read(events, place, reach, now, end, taste)) for name, taste in tastes.items()}
+            print("  interests:", json.dumps(found, ensure_ascii=False))
+            titles = {o.uid: o.title for o in outings if o.kind == "other"}.values()
+            words = Counter(w for title in titles for w in set(re.findall(r"[a-z]{4,}", _plain(title))))
+            print(f"  {len(titles)} events of no type:", json.dumps(words.most_common(60)))
             filled = {field: sum(event.get(field) not in (None, "", []) for event in events) for field in FIELDS}
             print("  filled:", json.dumps(filled))
             shapes = {field: Counter(type(event.get(field)).__name__ for event in events) for field in FIELDS}

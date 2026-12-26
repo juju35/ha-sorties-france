@@ -34,10 +34,14 @@
         "data": {
           "radius": "Attālums",
           "days": "Dienas uz priekšu",
-          "calendar": "Kalendārs pievienošanai"
+          "calendar": "Kalendārs pievienošanai",
+          "kinds": "Veidi",
+          "interests": "Intereses"
         },
         "data_description": {
-          "calendar": "Tad kartītēs ir poga, kas pievieno pasākumu šim kalendāram."
+          "calendar": "Tad kartītēs ir poga, kas pievieno pasākumu šim kalendāram.",
+          "kinds": "Tikai šie veidi. Ja neviens nav izvēlēts: visi.",
+          "interests": "Izvēlieties vai ierakstiet savus vārdus franciski, tāpat kā pasākumi. To pasākumi tiek rādīti neatkarīgi no veida."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Šī pasākuma vairs nav."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Tirgi",
+        "workshop": "Darbnīcas",
+        "reading": "Lasīšana un pasakas",
+        "music": "Mūzika",
+        "show": "Izrādes",
+        "cinema": "Kino",
+        "exhibition": "Izstādes",
+        "sport": "Sports",
+        "nature": "Daba un pastaigas",
+        "visit": "Ekskursijas",
+        "talk": "Sarunas",
+        "party": "Svētki un spēles",
+        "other": "Citi"
+      }
     }
   }
 }

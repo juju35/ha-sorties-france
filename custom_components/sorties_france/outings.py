@@ -59,6 +59,80 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
 )
 
 
+KIND_NAMES = (*(kind for kind, _ in KINDS), "other")
+
+# The interests offered, in French as the events are, and the words that tell them. Any other word can be typed.
+INTERESTS: dict[str, str] = {
+    "animaux": r"animaux|animal|chiens?\b|chats?\b|chevaux|cheval\b|equitation|equestre|zoo|ferme\b|oiseaux|ornitholog",
+    "artisanat et loisirs créatifs": r"artisan|loisirs? creatifs?|couture|tricot|crochet\b|poterie|ceramique|broderie"
+    r"|origami|scrapbooking|bricolage|vannerie",
+    "astronomie": r"astronom|planetarium|observatoire|voie lactee|ciel etoile|telescope",
+    "bandes dessinées et mangas": r"bandes? dessinees?|bd\b|mangas?\b|comics?\b|japanim",
+    "bien-être": r"bien[- ]etre|yoga|meditation|sophrolog|relaxation|pilates|qi gong",
+    "brocantes": r"brocante|vide[- ]grenier|braderie|puces\b|bourse (?:aux|d)|antiquites?|ressourcerie",
+    "cinéma": r"cine|films?\b|court[- ]metrages?",
+    "cuisine": r"cuisine|culinaire|gastronom|recettes?\b|patisserie|degustation|gourmand",
+    "danse": r"dans(?:e|er|es|ant|ante|eurs?|euses?)\b|bal\b|ballet|choregraph|salsa|tango|fest[- ]noz",
+    "environnement": r"environnement|ecolog|climat(?:ique)?\b|biodiversite|zero dechet|recyclage|compost",
+    "généalogie": r"genealog",
+    "histoire et patrimoine": r"patrimoine|historique|histoire (?:locale|de france|de l'art)|archeolog|medieval|chateau"
+    r"|archives",
+    "informatique et numérique": r"informatique|numerique|robot|programmation|fablab|impression 3d"
+    r"|intelligence artificielle",
+    "jardinage": r"jardin|semis|botanique|potager|plantes?\b|bouture|horticult",
+    "jazz et blues": r"jazz|blues\b|swing\b",
+    "jeux de société": r"jeux? de societe|jeux? de plateau|jeux? de role|echecs\b|ludotheque|tarot|belote|scrabble",
+    "jeux vidéo": r"jeux? videos?|gaming|e-?sport|retro[- ]?gaming",
+    "langues étrangères": r"langues? (?:etrangeres?|vivantes?)|conversation en|cafe[- ]langues?|anglais\b"
+    r"|espagnol\b|allemand\b",
+    "lecture": r"lectures?\b|livres?\b|litterature|litteraire|bibliotheque|mediatheque|romans?\b|poesie|dedicace",
+    "musique classique": r"musiques? (?:classique|baroque|de chambre)|symphon|orchestre|operas?\b|quatuor"
+    r"|recital|philharmoni",
+    "peinture et dessin": r"peinture|peindre|dessin(?:er|s)?\b|aquarelle|croquis|pastel\b|illustration",
+    "photographie": r"photo",
+    "randonnée": r"randonnee|rando\b|balades?\b|marche nordique|trek",
+    "rock et métal": r"rock\b|metal\b|punk\b|hard rock",
+    "sciences": r"scien[ct]|chimie|physicien|mathematiques?|experiences? scientifiques?",
+    "théâtre": r"theatr|comedie\b|improvisation|impro\b",
+    "trains et véhicules anciens": r"trains? (?:miniatures?|anciens?|touristiques?|a vapeur)|petits? trains?"
+    r"|ferroviaire|modelisme|voitures? anciennes?|vehicules? anciens?|vieux tracteurs",
+    "vélo": r"velos?\b|cyclis|cyclotourisme|vtt\b|bmx\b",
+    "vin": r"vins?\b|oenolog|vigneron|vignoble|viticol|caviste",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class Taste:
+    """The types and the interests chosen; an outing of either is wanted, all of them without any."""
+
+    kinds: frozenset[str] = frozenset()
+    interests: tuple[re.Pattern[str], ...] = ()
+
+    @classmethod
+    def of(cls, kinds: Iterable[str], interests: Iterable[str]) -> Taste:
+        """From the options: an interest offered has its words, one typed is looked for as it is, one or several."""
+        words = []
+        for interest in interests:
+            if known := INTERESTS.get(interest):
+                words.append(known)
+            elif typed := _plain(interest).strip():
+                singular = typed[:-1] if typed[-1] in "sx" and len(typed) > 3 else typed
+                words.append(rf"{re.escape(singular)}[sx]?(?!\w)")
+        return cls(frozenset(kinds), tuple(re.compile(rf"(?<!\w)(?:{word})") for word in words))
+
+    def wants(self, kind: str, *texts: str) -> bool:
+        """Is an event of this type, with these texts, to be shown?"""
+        if not self.kinds and not self.interests:
+            return True
+        if kind in self.kinds:
+            return True
+        plain = [_plain(text) for text in texts] if self.interests else []
+        return any(words.search(text) for words in self.interests for text in plain)
+
+
+ANYTHING = Taste()
+
+
 @dataclass(frozen=True, slots=True)
 class Outing:
     """An event at one of its dates."""
@@ -114,15 +188,17 @@ def distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _plain(text: str) -> str:
-    text = unicodedata.normalize("NFC", text).casefold().replace("’", "'")
+    text = unicodedata.normalize("NFC", text).casefold().replace("’", "'").replace("œ", "oe")
     # Without its accent, « marché » (a market) would read « marche » (a walk)
     folded = unicodedata.normalize("NFD", text.replace("marché", "halle"))
-    return "".join(c for c in folded if not unicodedata.combining(c))
+    text = "".join(c for c in folded if not unicodedata.combining(c))
+    # Turns of phrase that hold the word of a type
+    return re.sub(r"\b(?:au|en) cours\b|\bde nature a\b|\b(?:en|mis) jeu\b", " ", text)
 
 
-def kind_of(title: str, keywords: str = "") -> str:
-    """The kind of an event, `other` when no word tells it."""
-    for text in (_plain(title), _plain(keywords)):
+def kind_of(title: str, keywords: str = "", about: str = "") -> str:
+    """The kind of an event, from its title first, then the rest; `other` when no word tells it."""
+    for text in (_plain(title), _plain(keywords), _plain(about)):
         for kind, words in KINDS:
             if words.search(text):
                 return kind
@@ -178,7 +254,7 @@ def _dates(event: dict[str, Any]) -> list[tuple[datetime, datetime]]:
 
 
 def _outings_of(
-    event: dict[str, Any], home: tuple[float, float], radius: float, start: datetime, end: datetime
+    event: dict[str, Any], home: tuple[float, float], radius: float, start: datetime, end: datetime, taste: Taste
 ) -> list[Outing]:
     where = event.get("location_coordinates")
     title = _text(event.get("title_fr"))
@@ -191,6 +267,10 @@ def _outings_of(
         return []
     if km > radius:
         return []
+    keywords, about = _text(event.get("keywords_fr")), _text(event.get("description_fr"))
+    kind = kind_of(title, keywords, about)
+    if not taste.wants(kind, title, keywords, about):
+        return []
     dates = _dates(event)
     days = {begin.date() for begin, _ in dates}
     url = str(event.get("canonicalurl") or "")
@@ -198,13 +278,13 @@ def _outings_of(
     shared: dict[str, Any] = {
         "uid": str(event.get("uid")),
         "title": title,
-        "kind": kind_of(title, _text(event.get("keywords_fr"))),
+        "kind": kind,
         "place": place or city,
         "address": _text(event.get("location_address")) or city,
         "km": km,
         "age_min": _age(event.get("age_min")),
         "age_max": _age(event.get("age_max")),
-        "about": _text(event.get("description_fr")),
+        "about": about,
         "conditions": _text(event.get("conditions_fr")),
         "url": url if url.startswith("https://") else "",
         "full": status == FULL,
@@ -237,12 +317,17 @@ def nearest(outings: list[Outing], most: int, zone: tzinfo) -> list[Outing]:
 
 
 def read(
-    events: Iterable[dict[str, Any]], home: tuple[float, float], radius: float, start: datetime, end: datetime
+    events: Iterable[dict[str, Any]],
+    home: tuple[float, float],
+    radius: float,
+    start: datetime,
+    end: datetime,
+    taste: Taste = ANYTHING,
 ) -> list[Outing]:
     """The outings within the radius between two instants, in the order of their dates; the same one is told once."""
     outings: dict[str, Outing] = {}
     for event in events:
-        for outing in _outings_of(event, home, radius, start, end):
+        for outing in _outings_of(event, home, radius, start, end, taste):
             outings.setdefault(outing.id, outing)
     return sorted(outings.values(), key=lambda o: (o.start, o.long_run, o.km))
 

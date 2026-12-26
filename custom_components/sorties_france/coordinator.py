@@ -25,6 +25,8 @@ from .const import (
     ADDED_GRACE,
     CONF_CALENDAR,
     CONF_DAYS,
+    CONF_INTERESTS,
+    CONF_KINDS,
     CONF_RADIUS,
     DEFAULT_DAYS,
     DEFAULT_RADIUS,
@@ -33,7 +35,7 @@ from .const import (
     RETRY_INTERVAL,
     UPDATE_INTERVAL,
 )
-from .outings import Outing, read
+from .outings import Outing, Taste, read
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -58,6 +60,7 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         # How far the outings were read: nearer than asked where there are too many.
         self.reach = self.radius
         self.days = int(entry.options.get(CONF_DAYS, DEFAULT_DAYS))
+        self.taste = Taste.of(entry.options.get(CONF_KINDS, ()), entry.options.get(CONF_INTERESTS, ()))
         self.target: str | None = entry.options.get(CONF_CALENDAR) or None
         self._store = store_of(hass, entry.entry_id)
         # The outings added: which calendar, the title and the dates of the event there, and when it was added.
@@ -100,7 +103,7 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         self.update_interval = UPDATE_INTERVAL
         self._read_at = dt_util.utcnow()
         self.reach = reach
-        return await self.hass.async_add_executor_job(read, events, self.home, reach, start, end)
+        return await self.hass.async_add_executor_job(read, events, self.home, reach, start, end, self.taste)
 
     @property
     def outings(self) -> list[Outing]:

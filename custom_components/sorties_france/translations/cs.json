@@ -34,10 +34,14 @@
         "data": {
           "radius": "Vzdálenost",
           "days": "Dní dopředu",
-          "calendar": "Kalendář pro přidávání"
+          "calendar": "Kalendář pro přidávání",
+          "kinds": "Druhy",
+          "interests": "Zájmy"
         },
         "data_description": {
-          "calendar": "Karty pak mají tlačítko, které přidá výlet do tohoto kalendáře."
+          "calendar": "Karty pak mají tlačítko, které přidá výlet do tohoto kalendáře.",
+          "kinds": "Jen tyto druhy. Není-li vybrán žádný: všechny.",
+          "interests": "Vyberte některé nebo napište vlastní slova, francouzsky jako akce. Jejich výlety se zobrazí bez ohledu na druh."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Tento výlet už neexistuje."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Trhy",
+        "workshop": "Dílny",
+        "reading": "Čtení a pohádky",
+        "music": "Hudba",
+        "show": "Představení",
+        "cinema": "Kino",
+        "exhibition": "Výstavy",
+        "sport": "Sport",
+        "nature": "Příroda a procházky",
+        "visit": "Prohlídky",
+        "talk": "Besedy",
+        "party": "Slavnosti a hry",
+        "other": "Jiné"
+      }
     }
   }
 }

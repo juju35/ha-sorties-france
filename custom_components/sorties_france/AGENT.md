@@ -31,6 +31,8 @@ custom_components/sorties_france/
 - Cancelled, postponed and online events are left out. More than 3 days within a week: `long_run`, in the cards only.
 - `scripts/check_open_data.py` reads the real open data (Open data workflow: every week, and when the reading changes).
 - Only an `https` page goes to the cards, which check it again.
+- The types and interests chosen (`Taste`) are applied at the reading: what is left out is nowhere. The cards then filter by type on their own.
+- A type is a word list (`KINDS`), as is an interest (`INTERESTS`); a new type needs its name in every translation, card and integration, and in `KINDS` of `outing-data.js` (tests check it).
 - `add_to_calendar` calls `calendar.create_event` with the context of the caller, so their permissions apply.
 - `sorties_france/subscribe` follows the place across the reloads of its entry (`SIGNAL_LOADED`): each has its own coordinator.
 - An outing added is looked for in its calendar (`async_check_added`): deleted there, it can be added again.

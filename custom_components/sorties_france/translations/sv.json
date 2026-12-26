@@ -34,10 +34,14 @@
         "data": {
           "radius": "Avstånd",
           "days": "Dagar framåt",
-          "calendar": "Kalender att lägga till i"
+          "calendar": "Kalender att lägga till i",
+          "kinds": "Typer",
+          "interests": "Intressen"
         },
         "data_description": {
-          "calendar": "Korten får då en knapp som lägger till en utflykt i den här kalendern."
+          "calendar": "Korten får då en knapp som lägger till en utflykt i den här kalendern.",
+          "kinds": "Bara dessa typer. Ingen vald: alla.",
+          "interests": "Välj några eller skriv egna ord, på franska som evenemangen. Deras utflykter visas oavsett typ."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Den här utflykten finns inte längre."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Marknader",
+        "workshop": "Workshoppar",
+        "reading": "Läsning och sagor",
+        "music": "Musik",
+        "show": "Föreställningar",
+        "cinema": "Bio",
+        "exhibition": "Utställningar",
+        "sport": "Sport",
+        "nature": "Natur och promenader",
+        "visit": "Visningar",
+        "talk": "Föredrag",
+        "party": "Fester och spel",
+        "other": "Övrigt"
+      }
     }
   }
 }

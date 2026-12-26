@@ -74,6 +74,28 @@ test("the full card: the weekend by day, the filters", async () => {
   assert.doesNotMatch(await card(mc.SortiesCard, { show_filters: false }).then((x) => x._render()), /class="fpill/);
 });
 
+test("the types: unfolded by their pill, several at once, the card's own at first", async () => {
+  const el = await card(mc.SortiesCard);
+  const types = () => [...el._render().matchAll(/data-action="type" data-arg="(\w+)" aria-pressed="(\w+)"/g)].map((m) => `${m[1]}${m[2] === "true" ? "+" : ""}`).join();
+  assert.equal(types(), "");
+  click(el, "types");
+  assert.equal(types(), "market,workshop,music,show");
+  click(el, "type", "music");
+  has(said(el), ["Music", "1 this weekend", "Brass band"]);
+  assert.doesNotMatch(said(el), /Farmers/);
+  click(el, "type", "market");
+  has(said(el), ["Types · 2", "Farmers"]);
+  assert.equal(types(), "market+,workshop,music+,show");
+  click(el, "type", "music");
+  click(el, "type", "market");
+  assert.match(said(el), /4 this weekend/);
+  const own = await card(mc.SortiesCard, { kinds: ["cinema", "nonsense"] });
+  has(said(own), ["Cinema", "with these filters"]);
+  click(own, "types");
+  assert.match(own._render(), /data-arg="cinema" aria-pressed="true"/, "a type chosen stays, even with nothing of it");
+  has(said(await card(mc.SortiesMiniCard, { kinds: "workshop" })), ["Paper stained glass"]);
+});
+
 test("a crowded day shows five outings, then the others", async () => {
   const el = await card(mc.SortiesCard, {}, mockHass({ state: "crowd" }));
   assert.equal((el._render().match(/class="tile out"/g) || []).length, 7);

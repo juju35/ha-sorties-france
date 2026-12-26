@@ -34,10 +34,14 @@
         "data": {
           "radius": "Vzdialenosť",
           "days": "Dní dopredu",
-          "calendar": "Kalendár na pridávanie"
+          "calendar": "Kalendár na pridávanie",
+          "kinds": "Druhy",
+          "interests": "Záujmy"
         },
         "data_description": {
-          "calendar": "Karty majú potom tlačidlo, ktoré pridá výlet do tohto kalendára."
+          "calendar": "Karty majú potom tlačidlo, ktoré pridá výlet do tohto kalendára.",
+          "kinds": "Len tieto druhy. Ak nie je vybraný žiadny: všetky.",
+          "interests": "Vyberte niektoré alebo napíšte vlastné slová, po francúzsky ako podujatia. Ich výlety sa zobrazia bez ohľadu na druh."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Tento výlet už neexistuje."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Trhy",
+        "workshop": "Dielne",
+        "reading": "Čítanie a rozprávky",
+        "music": "Hudba",
+        "show": "Predstavenia",
+        "cinema": "Kino",
+        "exhibition": "Výstavy",
+        "sport": "Šport",
+        "nature": "Príroda a prechádzky",
+        "visit": "Prehliadky",
+        "talk": "Besedy",
+        "party": "Slávnosti a hry",
+        "other": "Iné"
+      }
     }
   }
 }

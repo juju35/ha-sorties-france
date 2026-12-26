@@ -34,10 +34,14 @@
         "data": {
           "radius": "Razdalja",
           "days": "Dni vnaprej",
-          "calendar": "Koledar za dodajanje"
+          "calendar": "Koledar za dodajanje",
+          "kinds": "Vrste",
+          "interests": "Zanimanja"
         },
         "data_description": {
-          "calendar": "Kartice imajo potem gumb, ki doda izlet v ta koledar."
+          "calendar": "Kartice imajo potem gumb, ki doda izlet v ta koledar.",
+          "kinds": "Samo te vrste. Če ni izbrana nobena: vse.",
+          "interests": "Izberite nekatera ali vpišite svoje besede, v francoščini kot dogodki. Njihovi izleti so prikazani ne glede na vrsto."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Tega izleta ni več."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Tržnice",
+        "workshop": "Delavnice",
+        "reading": "Branje in pravljice",
+        "music": "Glasba",
+        "show": "Predstave",
+        "cinema": "Kino",
+        "exhibition": "Razstave",
+        "sport": "Šport",
+        "nature": "Narava in sprehodi",
+        "visit": "Ogledi",
+        "talk": "Pogovori",
+        "party": "Praznovanja in igre",
+        "other": "Drugo"
+      }
     }
   }
 }

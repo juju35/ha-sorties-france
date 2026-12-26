@@ -34,10 +34,14 @@
         "data": {
           "radius": "Distância",
           "days": "Dias à frente",
-          "calendar": "Calendário para adicionar"
+          "calendar": "Calendário para adicionar",
+          "kinds": "Tipos",
+          "interests": "Interesses"
         },
         "data_description": {
-          "calendar": "Os cartões passam a ter um botão que adiciona um passeio a este calendário."
+          "calendar": "Os cartões passam a ter um botão que adiciona um passeio a este calendário.",
+          "kinds": "Somente estes tipos. Nenhum escolhido: todos.",
+          "interests": "Escolha alguns ou digite suas próprias palavras, em francês como os eventos. Os passeios deles aparecem seja qual for o tipo."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Este passeio não existe mais."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Feiras",
+        "workshop": "Oficinas",
+        "reading": "Leitura e contos",
+        "music": "Música",
+        "show": "Espetáculos",
+        "cinema": "Cinema",
+        "exhibition": "Exposições",
+        "sport": "Esporte",
+        "nature": "Natureza e caminhadas",
+        "visit": "Visitas",
+        "talk": "Palestras",
+        "party": "Festas e jogos",
+        "other": "Outros"
+      }
     }
   }
 }

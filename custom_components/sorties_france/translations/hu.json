@@ -34,10 +34,14 @@
         "data": {
           "radius": "Távolság",
           "days": "Napok előre",
-          "calendar": "Naptár a hozzáadáshoz"
+          "calendar": "Naptár a hozzáadáshoz",
+          "kinds": "Típusok",
+          "interests": "Érdeklődési körök"
         },
         "data_description": {
-          "calendar": "A kártyákon ekkor van egy gomb, amely programot ad ehhez a naptárhoz."
+          "calendar": "A kártyákon ekkor van egy gomb, amely programot ad ehhez a naptárhoz.",
+          "kinds": "Csak ezek a típusok. Ha egy sincs kiválasztva: mind.",
+          "interests": "Válasszon néhányat, vagy írjon saját szavakat franciául, ahogy az események is. Programjaik a típustól függetlenül megjelennek."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Ez a program már nem létezik."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Vásárok",
+        "workshop": "Műhelyek",
+        "reading": "Olvasás és mese",
+        "music": "Zene",
+        "show": "Előadások",
+        "cinema": "Mozi",
+        "exhibition": "Kiállítások",
+        "sport": "Sport",
+        "nature": "Természet és séták",
+        "visit": "Látogatások",
+        "talk": "Beszélgetések",
+        "party": "Ünnepek és játékok",
+        "other": "Egyéb"
+      }
     }
   }
 }

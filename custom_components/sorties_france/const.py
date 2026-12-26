@@ -16,6 +16,9 @@ CONF_DAYS: Final = "days"
 DEFAULT_DAYS: Final = 14
 MAX_DAYS: Final = 60
 CONF_CALENDAR: Final = "calendar"
+# What is looked for: the types of outings, and words. Neither: everything.
+CONF_KINDS: Final = "kinds"
+CONF_INTERESTS: Final = "interests"
 
 UPDATE_INTERVAL: Final = timedelta(hours=6)
 # After a failure: asked again sooner, then less and less often.

@@ -34,10 +34,14 @@
         "data": {
           "radius": "Afstand",
           "days": "Dagen vooruit",
-          "calendar": "Agenda om aan toe te voegen"
+          "calendar": "Agenda om aan toe te voegen",
+          "kinds": "Soorten",
+          "interests": "Interesses"
         },
         "data_description": {
-          "calendar": "De kaarten hebben dan een knop die een uitje aan deze agenda toevoegt."
+          "calendar": "De kaarten hebben dan een knop die een uitje aan deze agenda toevoegt.",
+          "kinds": "Alleen deze soorten. Geen gekozen: allemaal.",
+          "interests": "Kies er enkele of typ je eigen woorden, in het Frans zoals de evenementen. Hun uitjes worden getoond, wat de soort ook is."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Dit uitje bestaat niet meer."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Markten",
+        "workshop": "Workshops",
+        "reading": "Lezen en vertellen",
+        "music": "Muziek",
+        "show": "Voorstellingen",
+        "cinema": "Film",
+        "exhibition": "Tentoonstellingen",
+        "sport": "Sport",
+        "nature": "Natuur en wandelen",
+        "visit": "Rondleidingen",
+        "talk": "Lezingen",
+        "party": "Feesten en spellen",
+        "other": "Overig"
+      }
     }
   }
 }

@@ -34,10 +34,14 @@
         "data": {
           "radius": "Distanță",
           "days": "Zile înainte",
-          "calendar": "Calendar în care se adaugă"
+          "calendar": "Calendar în care se adaugă",
+          "kinds": "Tipuri",
+          "interests": "Interese"
         },
         "data_description": {
-          "calendar": "Cardurile au atunci un buton care adaugă o ieșire în acest calendar."
+          "calendar": "Cardurile au atunci un buton care adaugă o ieșire în acest calendar.",
+          "kinds": "Doar aceste tipuri. Niciunul ales: toate.",
+          "interests": "Alegeți câteva sau scrieți propriile cuvinte, în franceză ca evenimentele. Ieșirile lor sunt afișate indiferent de tip."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Această ieșire nu mai există."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Piețe",
+        "workshop": "Ateliere",
+        "reading": "Lectură și povești",
+        "music": "Muzică",
+        "show": "Spectacole",
+        "cinema": "Cinema",
+        "exhibition": "Expoziții",
+        "sport": "Sport",
+        "nature": "Natură și plimbări",
+        "visit": "Vizite",
+        "talk": "Întâlniri",
+        "party": "Serbări și jocuri",
+        "other": "Altele"
+      }
     }
   }
 }

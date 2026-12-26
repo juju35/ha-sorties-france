@@ -19,6 +19,9 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
 )
 
@@ -26,6 +29,8 @@ from .api import SortiesApi, SortiesError
 from .const import (
     CONF_CALENDAR,
     CONF_DAYS,
+    CONF_INTERESTS,
+    CONF_KINDS,
     CONF_RADIUS,
     DEFAULT_DAYS,
     DEFAULT_RADIUS,
@@ -33,6 +38,7 @@ from .const import (
     MAX_DAYS,
     MAX_RADIUS,
 )
+from .outings import INTERESTS, KIND_NAMES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,6 +61,16 @@ OPTIONS_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_RADIUS, default=DEFAULT_RADIUS): _number(1, MAX_RADIUS, "km"),
         vol.Required(CONF_DAYS, default=DEFAULT_DAYS): _number(3, MAX_DAYS),
+        vol.Optional(CONF_KINDS, default=[]): SelectSelector(
+            SelectSelectorConfig(
+                options=list(KIND_NAMES), multiple=True, mode=SelectSelectorMode.DROPDOWN, translation_key="kinds"
+            )
+        ),
+        vol.Optional(CONF_INTERESTS, default=[]): SelectSelector(
+            SelectSelectorConfig(
+                options=list(INTERESTS), multiple=True, custom_value=True, mode=SelectSelectorMode.DROPDOWN
+            )
+        ),
         vol.Optional(CONF_CALENDAR): EntitySelector(
             # Only the calendars an event can be written in: not the one of the outings, nor those read only
             EntitySelectorConfig(

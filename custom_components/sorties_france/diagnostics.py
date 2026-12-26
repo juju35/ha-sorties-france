@@ -23,6 +23,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sorties
         "reach": coordinator.reach,
         "days": coordinator.days,
         "has_calendar": coordinator.target is not None,
+        "chosen_kinds": sorted(coordinator.taste.kinds),
+        "interests": len(coordinator.taste.interests),
         "outings": len(outings),
         "long_runs": sum(outing.long_run for outing in outings),
         "with_an_age": sum(outing.age_min is not None for outing in outings),

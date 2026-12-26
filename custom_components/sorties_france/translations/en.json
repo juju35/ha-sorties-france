@@ -34,10 +34,14 @@
         "data": {
           "radius": "Distance",
           "days": "Days ahead",
-          "calendar": "Calendar to add to"
+          "calendar": "Calendar to add to",
+          "kinds": "Types",
+          "interests": "Interests"
         },
         "data_description": {
-          "calendar": "The cards then have a button that adds an outing to this calendar."
+          "calendar": "The cards then have a button that adds an outing to this calendar.",
+          "kinds": "Only these types. None chosen: all of them.",
+          "interests": "Pick some or type your own words, in French as the events are. Their outings are shown whatever their type."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "This outing is no longer there."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Markets",
+        "workshop": "Workshops",
+        "reading": "Reading and tales",
+        "music": "Music",
+        "show": "Shows",
+        "cinema": "Cinema",
+        "exhibition": "Exhibitions",
+        "sport": "Sport",
+        "nature": "Nature and walks",
+        "visit": "Visits",
+        "talk": "Talks",
+        "party": "Fairs and games",
+        "other": "Other"
+      }
     }
   }
 }

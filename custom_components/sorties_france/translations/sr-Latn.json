@@ -34,10 +34,14 @@
         "data": {
           "radius": "Udaljenost",
           "days": "Dana unapred",
-          "calendar": "Kalendar za dodavanje"
+          "calendar": "Kalendar za dodavanje",
+          "kinds": "Vrste",
+          "interests": "Interesovanja"
         },
         "data_description": {
-          "calendar": "Kartice tada imaju dugme koje dodaje izlet u ovaj kalendar."
+          "calendar": "Kartice tada imaju dugme koje dodaje izlet u ovaj kalendar.",
+          "kinds": "Samo ove vrste. Ako nije izabrana nijedna: sve.",
+          "interests": "Izaberite neka ili upišite svoje reči, na francuskom kao i događaji. Njihovi izleti se prikazuju bez obzira na vrstu."
         }
       }
     }
@@ -81,6 +85,25 @@
     },
     "unknown_outing": {
       "message": "Ovaj izlet više ne postoji."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Pijace",
+        "workshop": "Radionice",
+        "reading": "Čitanje i priče",
+        "music": "Muzika",
+        "show": "Predstave",
+        "cinema": "Bioskop",
+        "exhibition": "Izložbe",
+        "sport": "Sport",
+        "nature": "Priroda i šetnje",
+        "visit": "Obilasci",
+        "talk": "Razgovori",
+        "party": "Proslave i igre",
+        "other": "Ostalo"
+      }
     }
   }
 }

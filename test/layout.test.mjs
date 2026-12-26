@@ -155,6 +155,7 @@ test("at their minimum width and wider, nothing leaves the card and no text lies
   const cases = [
     ...matrix([{ type: "sorties-card", config: {} }, { type: "sorties-card", config: { illustration: false, weekend: false }, hass: crowd }], [208, 245, 300, 380, 480, 760]),
     ...matrix([{ type: "sorties-card", config: {}, detail: '[data-arg="tales"]' }], [208, 300, 480]),
+    ...matrix([{ type: "sorties-card", config: { weekend: false, kinds: ["music", "show"] }, hass: crowd, detail: '[data-action="types"]' }], [208, 300, 480]),
     ...matrix([{ type: "sorties-mini-card", config: {} }], [156, 208, 245, 300, 400]),
     ...matrix([{ type: "sorties-mini-card", config: {}, zoom: true }], [208, 300, 480]),
   ];

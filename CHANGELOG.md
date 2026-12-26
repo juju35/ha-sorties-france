@@ -6,6 +6,7 @@
 
 - First version: the public events around a place in France, from the open data of OpenAgenda, without any account
 - A calendar entity with the outings, and sensors for how many are left today and this weekend
-- `custom:sorties-card` and `custom:sorties-mini-card`, shipped with the integration: day by day, with filters for the weekend, children and the distance
+- `custom:sorties-card` and `custom:sorties-mini-card`, shipped with the integration: day by day, with filters for the weekend, children, the types and the distance
+- Types of outings and interests to choose, from a list or in your own words
 - A button and an action that add an outing to one of your calendars
 - Illustrated header: a village square with the date of the next outing on its notice board, by day and by night

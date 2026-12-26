@@ -47,13 +47,14 @@ export const audienceOf = ({ age_min: min, age_max: max }) => {
 export const forChildren = (o) => (o.age_min !== null || o.age_max !== null) && (o.age_min ?? 0) <= CHILD;
 
 /** The outings to show: not over, then by the filters, grouped by day. The exhibitions come last in their day. */
-export const daysOf = (outings, { now, zone, weekend, children, km }) => {
+export const daysOf = (outings, { now, zone, weekend, children, km, kinds }) => {
   const days = new Map();
   const only = weekend ? weekendOf(dayOf(now, zone)) : null;
   for (const o of outings) {
     if (Date.parse(o.end) <= now) continue;
     if (children && !forChildren(o)) continue;
     if (km && o.km > km) continue;
+    if (kinds?.length && !kinds.includes(o.kind)) continue;
     let shown = dayOf(Date.parse(o.start), zone);
     const today = dayOf(now, zone);
     // Begun on another day and still on: told today
@@ -65,5 +66,7 @@ export const daysOf = (outings, { now, zone, weekend, children, km }) => {
   for (const list of days.values()) list.sort((a, b) => a.long_run - b.long_run || Date.parse(a.start) - Date.parse(b.start) || a.km - b.km);
   return [...days].sort(([a], [b]) => a.localeCompare(b));
 };
+// The types of outings, in the order the cards name them.
+export const KINDS = ["market", "workshop", "reading", "music", "show", "cinema", "exhibition", "sport", "nature", "visit", "talk", "party", "other"];
 // The distances the pill goes through: the one of the integration, then shorter ones.
 export const distancesOf = (radius) => [radius, ...[20, 10, 5, 2].filter((d) => d < radius)].slice(0, 4);
