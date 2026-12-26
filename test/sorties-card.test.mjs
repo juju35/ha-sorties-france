@@ -84,16 +84,32 @@ test("the types: unfolded by their pill, several at once, the card's own at firs
   has(said(el), ["Music", "1 this weekend", "Brass band"]);
   assert.doesNotMatch(said(el), /Farmers/);
   click(el, "type", "market");
-  has(said(el), ["Types · 2", "Farmers"]);
+  has(said(el), ["Farmers"]);
+  assert.match(el._render(), /aria-label="Types · Markets, Music"[^>]*><span class="icon count">2</);
   assert.equal(types(), "market+,workshop,music+,show");
   click(el, "type", "music");
   click(el, "type", "market");
   assert.match(said(el), /4 this weekend/);
   const own = await card(mc.SortiesCard, { kinds: ["cinema", "nonsense"] });
-  has(said(own), ["Cinema", "with these filters"]);
+  has(said(own), ["with these filters"]);
+  assert.match(own._render(), /aria-label="Types · Cinema"/);
   click(own, "types");
   assert.match(own._render(), /data-arg="cinema" aria-pressed="true"/, "a type chosen stays, even with nothing of it");
   has(said(await card(mc.SortiesMiniCard, { kinds: "workshop" })), ["Paper stained glass"]);
+});
+
+test("the types without an outing under the other filters are greyed, in their place", async () => {
+  const el = await card(mc.SortiesCard, {}, mockHass({ state: "days" }));
+  click(el, "types");
+  const grey = () => [...el._render().matchAll(/class="fpill([^"]*)" data-key="t-(\w+)"/g)].map((m) => `${m[1].includes("hollow") ? "-" : ""}${m[2]}`).join();
+  assert.equal(grey(), "market,workshop,music,show,-cinema,exhibition,-nature,-party");
+  // The types chosen do not grey the others
+  click(el, "type", "music");
+  assert.equal(grey(), "market,workshop,music,show,-cinema,exhibition,-nature,-party");
+  click(el, "filter", "weekend");
+  assert.equal(grey(), "market,workshop,music,show,cinema,exhibition,nature,party");
+  click(el, "filter", "children");
+  assert.match(grey(), /-cinema/);
 });
 
 test("a crowded day shows five outings, then the others", async () => {

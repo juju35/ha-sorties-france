@@ -124,6 +124,8 @@ export class SortiesCard extends IllustratedCard {
       canAdd: !!seen?.can_add,
       // The types there are, and those chosen: a pill does not leave because nothing is left behind it
       types: KINDS.filter((k) => this._filter("kinds").includes(k) || outings.some((o) => o.kind === k)),
+      // Those with an outing under the other filters; the others are greyed, in their place
+      found: new Set(daysOf(outings, { ...base, weekend, kinds: null }).flatMap(([, list]) => list.map((o) => o.kind))),
       byId: new Map(outings.map((o) => [o.id, o])),
     };
   }
@@ -224,11 +226,13 @@ export class SortiesCard extends IllustratedCard {
     const { radius, km } = this._data;
     const pill = (name, icon, text, on) => `<button class="fpill${on ? " on" : ""}" data-action="filter" data-arg="${name}" aria-pressed="${on}">${icon ? svgIcon(icon) : ""}<span>${esc(text)}</span></button>`;
     const far = radius && distancesOf(radius).length > 1 ? pill("km", ICONS.distance, this._km(km ?? radius), !!km) : "";
-    const { types } = this._data;
+    const { types, found } = this._data;
     const chosen = this._filter("kinds");
-    const says = chosen.length === 1 ? this._t(`k_${chosen[0]}`) : `${this._t("kinds")}${chosen.length ? ` · ${this._num(chosen.length)}` : ""}`;
-    const type = types.length > 1 ? `<button class="fpill${chosen.length ? " on" : ""}" data-action="types" aria-expanded="${this._typing}">${svgIcon(ICONS.k_other)}<span>${esc(says)}</span><span class="turn${this._typing ? " up" : ""}">${svgIcon(ICONS.chevron)}</span></button>` : "";
-    const choice = type && this._typing ? `<div class="fpills types" role="group" aria-label="${esc(this._t("kinds"))}">${types.map((k) => `<button class="fpill${chosen.includes(k) ? " on" : ""}" data-key="t-${k}" data-action="type" data-arg="${k}" aria-pressed="${chosen.includes(k)}">${svgIcon(ICONS[`k_${k}`])}<span>${esc(this._t(`k_${k}`))}</span></button>`).join("")}</div>` : "";
+    // How many are chosen takes the place of the icon: a pill that grew would push the next one, and the list, down
+    const mark = chosen.length ? `<span class="icon count">${this._num(chosen.length)}</span>` : svgIcon(ICONS.k_other);
+    const says = [this._t("kinds"), types.filter((k) => chosen.includes(k)).map((k) => this._t(`k_${k}`)).join(", ")].filter(Boolean).join(" · ");
+    const type = types.length > 1 ? `<button class="fpill${chosen.length ? " on" : ""}" data-action="types" aria-expanded="${this._typing}" aria-label="${esc(says)}" title="${esc(says)}">${mark}<span>${esc(this._t("kinds"))}</span><span class="turn${this._typing ? " up" : ""}">${svgIcon(ICONS.chevron)}</span></button>` : "";
+    const choice = type && this._typing ? `<div class="fpills types" role="group" aria-label="${esc(this._t("kinds"))}">${types.map((k) => `<button class="fpill${chosen.includes(k) ? " on" : found.has(k) ? "" : " hollow"}" data-key="t-${k}" data-action="type" data-arg="${k}" aria-pressed="${chosen.includes(k)}">${svgIcon(ICONS[`k_${k}`])}<span>${esc(this._t(`k_${k}`))}</span></button>`).join("")}</div>` : "";
     return `<div class="fpills">${pill("weekend", "", this._t("weekend"), this._filter("weekend"))}${pill("children", ICONS.child, this._t("children"), this._filter("children"))}${type}${far}</div>${choice}`;
   }
 

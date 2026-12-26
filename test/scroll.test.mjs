@@ -78,3 +78,36 @@ for (const type of ["sorties-card", "sorties-mini-card"])
     assert.deepEqual({ ...r, again: 0 }, { scrolled: true, still: 0, drawn: true, same: true, moved: 0, grown: 0, again: 0, settled: 0 });
     await page.close();
   });
+
+for (const width of [260, 300, 440, 480, 900])
+  test(`the pills stay where they are when types are chosen, ${width} px`, async (t) => {
+    if (skip) return t.skip(skip);
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    await page.clock.setFixedTime(new Date(NOW));
+    await page.setContent("<!doctype html><body style='margin:0;font-family:Arial'><div id='root'></div></body>");
+    for (const content of [HA_CARD, mock, source]) await page.addScriptTag({ content });
+    const seen = await page.evaluate(async () => {
+      const el = document.createElement("sorties-card");
+      el.setConfig({ type: "custom:sorties-card" });
+      el.hass = window.mockHass({ state: "days" });
+      document.getElementById("root").append(el);
+      const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const click = async (sel) => {
+        el.shadowRoot.querySelector(sel).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
+        await frame();
+      };
+      const places = () => [...el.shadowRoot.querySelectorAll(".fpill")].map((p) => [p.offsetLeft, p.offsetTop, p.offsetWidth, p.offsetHeight].join()).join(" ");
+      await frame();
+      await click('[data-action="types"]');
+      const out = [places()];
+      for (const kind of ["market", "music", "cinema"]) {
+        await click(`[data-action="type"][data-arg="${kind}"]`);
+        out.push(places());
+      }
+      return out;
+    });
+    // As high as one another, the greyed ones too
+    assert.equal(new Set(seen[0].split(" ").map((p) => p.split(",")[3])).size, 1, seen[0]);
+    assert.deepEqual(new Set(seen).size, 1, seen.join("\n"));
+    await page.close();
+  });
