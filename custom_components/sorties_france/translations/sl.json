@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Izleti okoli kraja",
+        "description": "Javni dogodki z OpenAgenda, brani kot odprti podatki. Kraj se pošlje zaokrožen na približno kilometer.",
+        "data": {
+          "name": "Ime",
+          "location": "Kraj"
+        }
+      },
+      "reconfigure": {
+        "title": "Drug kraj",
+        "description": "Javni dogodki z OpenAgenda, brani kot odprti podatki. Kraj se pošlje zaokrožen na približno kilometer.",
+        "data": {
+          "name": "Ime",
+          "location": "Kraj"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Odprti podatki se ne odzivajo. Poskusite pozneje."
+    },
+    "abort": {
+      "already_configured": "Ta kraj je že nastavljen.",
+      "reconfigure_successful": "Kraj je spremenjen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kaj se išče",
+        "data": {
+          "radius": "Razdalja",
+          "days": "Dni vnaprej",
+          "calendar": "Koledar za dodajanje"
+        },
+        "data_description": {
+          "calendar": "Kartice imajo potem gumb, ki doda izlet v ta koledar."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Izleti"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Izleti danes",
+        "unit_of_measurement": "izletov"
+      },
+      "weekend": {
+        "name": "Izleti ta konec tedna",
+        "unit_of_measurement": "izletov"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Dodaj v koledar",
+      "description": "Doda izlet v enega od vaših koledarjev.",
+      "fields": {
+        "event": {
+          "name": "Izlet",
+          "description": "Oznaka izleta (uid), kot jo poda koledar izletov."
+        },
+        "calendar": {
+          "name": "Koledar za dodajanje",
+          "description": "Koledar za dodajanje, sicer tisti iz možnosti."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Ni koledarja za dodajanje: izberite ga v možnostih Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Tega izleta ni več."
+    }
+  }
+}

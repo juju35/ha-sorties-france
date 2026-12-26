@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pasākumi ap vietu",
+        "description": "OpenAgenda publiskie pasākumi, lasīti kā atvērtie dati. Vieta tiek nosūtīta noapaļota līdz aptuveni kilometram.",
+        "data": {
+          "name": "Nosaukums",
+          "location": "Vieta"
+        }
+      },
+      "reconfigure": {
+        "title": "Cita vieta",
+        "description": "OpenAgenda publiskie pasākumi, lasīti kā atvērtie dati. Vieta tiek nosūtīta noapaļota līdz aptuveni kilometram.",
+        "data": {
+          "name": "Nosaukums",
+          "location": "Vieta"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Atvērtie dati neatbild. Mēģiniet vēlāk."
+    },
+    "abort": {
+      "already_configured": "Šī vieta jau ir iestatīta.",
+      "reconfigure_successful": "Vieta ir mainīta."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kas tiek meklēts",
+        "data": {
+          "radius": "Attālums",
+          "days": "Dienas uz priekšu",
+          "calendar": "Kalendārs pievienošanai"
+        },
+        "data_description": {
+          "calendar": "Tad kartītēs ir poga, kas pievieno pasākumu šim kalendāram."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Pasākumi"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Pasākumi šodien",
+        "unit_of_measurement": "pasākumi"
+      },
+      "weekend": {
+        "name": "Pasākumi nedēļas nogalē",
+        "unit_of_measurement": "pasākumi"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Pievienot kalendāram",
+      "description": "Pievieno pasākumu vienam no jūsu kalendāriem.",
+      "fields": {
+        "event": {
+          "name": "Pasākums",
+          "description": "Pasākuma identifikators (uid), kā to norāda pasākumu kalendārs."
+        },
+        "calendar": {
+          "name": "Kalendārs pievienošanai",
+          "description": "Kalendārs, kuram pievienot, citādi opcijās norādītais."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Nav kalendāra, kam pievienot: izvēlieties to Sorties France opcijās."
+    },
+    "unknown_outing": {
+      "message": "Šī pasākuma vairs nav."
+    }
+  }
+}

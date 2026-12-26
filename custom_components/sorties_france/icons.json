@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "calendar": {
+      "outings": { "default": "mdi:ticket-confirmation" }
+    },
+    "sensor": {
+      "today": { "default": "mdi:calendar-today" },
+      "weekend": { "default": "mdi:calendar-weekend" }
+    }
+  },
+  "services": {
+    "add_to_calendar": { "service": "mdi:calendar-plus" }
+  }
+}

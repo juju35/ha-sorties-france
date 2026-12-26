@@ -1,0 +1,241 @@
+# ha-sorties-france
+
+<!-- ha-marketplace:exclude-start -->
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![HACS Validation](https://github.com/juju35/ha-sorties-france/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-sorties-france/actions/workflows/hacs.yml)
+[![Validate](https://github.com/juju35/ha-sorties-france/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-sorties-france/actions/workflows/validate.yml)
+[![Lint](https://github.com/juju35/ha-sorties-france/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-sorties-france/actions/workflows/lint.yml)
+[![Release](https://img.shields.io/github/v/release/juju35/ha-sorties-france)](https://github.com/juju35/ha-sorties-france/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-sorties-france/blob/main/LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
+
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/custom_components/sorties_france/brand/icon.png" alt="Sorties France" width="120"></p>
+
+Home Assistant integration that answers **"what shall we do this weekend?"** in France: the public events around home, read from the open data of [OpenAgenda](https://openagenda.com), as a **calendar** and with Lovelace cards included. Day by day, with the hour, the place, the distance and the ages, and a button that writes an outing in **your own calendar**.
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-sorties-france&category=integration)
+
+| Card | Type | What it shows |
+|---|---|---|
+| [Sorties](#card) | `custom:sorties-card` | The outings of the weekend or of the coming days, day by day, with filters |
+| [Sorties mini](#mini-card) | `custom:sorties-mini-card` | The next outing on one line, with a zoom to the full card |
+
+| This weekend | An outing |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card.png" alt="The outings of the weekend" width="400"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-detail-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-detail.png" alt="The details of an outing" width="400"></picture> |
+
+## Features
+
+- **Day by day**: the hour, the place, the distance and the ages of each outing; a column per day on a wide card
+- **Filters** at a tap: this weekend, for children, how far
+- **Add to your calendar** in one tap, a tick showing what is already in it
+- **The details** of an outing: what it is about, the conditions, its page on OpenAgenda
+- **A calendar of Home Assistant**: the outings also show in its calendar page, in the calendar cards and in your automations
+- The exhibitions and other long events come last in their day and stay out of the calendar, which they would fill
+- **Sensors**: how many outings today and this weekend
+- `custom:sorties-card` and `custom:sorties-mini-card`, **shipped with the integration** and loaded automatically, with a visual editor
+- **Illustrated header**: a village square with its bandstand, its market and today's date on the notice board; night with a dark theme
+- **No account, no key**. Several places can be followed
+- English, French, German, Spanish, Serbian (Cyrillic and Latin), Italian, Dutch, Portuguese, Polish, Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek
+
+> [!NOTE]
+> Only the events whose organiser publishes them on OpenAgenda are there: some towns publish everything, others nothing. Check the page of an event before you leave.
+
+## Prerequisites
+
+- Home Assistant 2025.8 or later
+- A place in France, overseas included
+- An Internet connection: the data is read every 6 hours
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Via the Marketplace (recommended)
+
+Click the button below to add the repository directly:
+
+[![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-sorties-france&category=integration)
+
+Then click **Install** and restart Home Assistant.
+
+Or manually:
+
+1. Open **Settings → Marketplace → Add from link** (top right; this needs a GitHub account connected)
+2. Add `https://github.com/juju35/ha-sorties-france` — Type: **Integration**
+3. Open **Sorties France** and click **Install**
+4. Restart Home Assistant
+
+The cards are **part of the integration**: at startup they are added to the dashboard resources (`/sorties_france_static/sorties-card.js`, module). After an install or an update, restart Home Assistant and refresh the browser (clear the companion app cache if needed).
+
+If your dashboards are in YAML mode, the cards are loaded on every page without going through the resources.
+
+### Manual
+
+1. Download `sorties_france.zip` from the [latest release](https://github.com/juju35/ha-sorties-france/releases/latest) (the repository alone does not hold the built cards)
+2. Unzip it into `/config/custom_components/sorties_france/`
+3. Restart Home Assistant
+<!-- ha-marketplace:exclude-end -->
+
+## Configuration
+
+### Integration
+
+[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sorties_france)
+
+1. **Settings → Devices & services → Add integration → Sorties France**: a name and a place, your home by default.
+2. **Configure**: how far to look (20 km by default, up to 60), how many days ahead (14 by default, up to 60), and the **calendar to add to**. Without one, the cards have no button to add an outing.
+3. **Reconfigure** changes the place.
+
+The place is sent **rounded to about a kilometre** to `public.opendatasoft.com`, which hosts the open data, over HTTPS. Nothing else is sent, and to nobody else.
+
+### Card
+
+Add the **Sorties** card from the card picker: every option is in the visual editor. In YAML:
+
+```yaml
+type: custom:sorties-card
+```
+
+```yaml
+type: custom:sorties-mini-card
+```
+
+Every option, at its default:
+
+```yaml
+type: custom:sorties-card
+title: Outings
+weekend: true
+children: false
+show_filters: true
+show_title: true
+show_subtitle: true
+illustration: true
+illustration_theme: auto
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `place` | string | the first one | Both: the calendar of the place to show, when several are followed |
+| `title` | string | Outings (translated) | Both: title of the card |
+| `weekend` | boolean | `true` | Both: this weekend only, until the filter is tapped |
+| `children` | boolean | `false` | Both: for children only, until the filter is tapped |
+| `distance` | number | the one of the integration | Both: no further than this, in kilometres, until the filter is tapped |
+| `show_filters` | boolean | `true` | Both: the filters |
+| `show_title` | boolean | `true` | Both: show the title |
+| `show_subtitle` | boolean | `true` | Both: the line under the title |
+| `illustration` | boolean | `true` | Both: the illustrated header |
+| `illustration_theme` | string | `auto` | Both: `auto` (Home Assistant's theme), `day` or `night` |
+| `zoom` | boolean | `true` | Mini card: the detail button |
+| `language` | string | Home Assistant's | Both: force a language of the card |
+
+### Entities
+
+The names below are for a place called *Sorties*, in English; the ids follow the language of Home Assistant.
+
+| Entity | What it gives |
+|---|---|
+| `calendar.sorties_outings` | The outings, without the exhibitions |
+| `sensor.sorties_outings_today` | How many are left today |
+| `sensor.sorties_outings_this_weekend` | How many are left this weekend |
+
+### Action
+
+`sorties_france.add_to_calendar` writes an outing in a calendar, the one of the options unless told. `event` is the `uid` the calendar of the outings gives. An outing already added is not added twice.
+
+```yaml
+automation:
+  - alias: The outings of the weekend, on Friday evening
+    triggers:
+      - trigger: time
+        at: "18:00:00"
+    conditions:
+      - condition: time
+        weekday: fri
+      - condition: numeric_state
+        entity_id: sensor.sorties_outings_this_weekend
+        above: 0
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          title: This weekend
+          message: "{{ states('sensor.sorties_outings_this_weekend') }} outings around home"
+```
+
+### How it works
+
+- **For children** keeps the outings whose age is given and under 13. An outing without an age says nothing about it and is left out of this filter.
+- **Kind** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title and the keywords.
+- An event on more than 3 days is taken for an exhibition.
+- When the open data does not answer, what was known stays for two days; it is asked again after 30 minutes, then less and less often.
+
+### Diagnostics
+
+**Settings → Devices & services → Sorties France → ⋮ → Download diagnostics** gives the settings and the counts. The coordinates, the outings and the calendar are left out: the file can be attached to an issue.
+
+## Screenshots
+
+### Animations
+
+A 6-second loop. With `prefers-reduced-motion`, everything stays still.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/banner.gif" alt="header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/banner-dark.gif" alt="header animation, dark theme" width="400"> |
+
+### Card
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card.png" alt="the card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-dark.png" alt="the card, dark theme" width="400"> |
+
+On a wide card, a column per day:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-wide.png" alt="a wide card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-wide-dark.png" alt="a wide card, dark theme" width="400"> |
+
+The coming days, the exhibitions last in their day:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-days.png" alt="the coming days" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-days-dark.png" alt="the coming days, dark theme" width="400"> |
+
+The details of an outing:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-detail.png" alt="the details of an outing" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-detail-dark.png" alt="the details of an outing, dark theme" width="400"> |
+
+Classic header (`illustration: false`), for children:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-classic.png" alt="classic header" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-classic-dark.png" alt="classic header, dark theme" width="400"> |
+
+### Mini card
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/mini-card.png" alt="mini card" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/mini-card-dark.png" alt="mini card, dark theme" width="380"> |
+
+Unfolded with its detail button (top right; click it again or anywhere outside the card to go back):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/mini-card-zoom.png" alt="mini card unfolded" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/mini-card-zoom-dark.png" alt="mini card unfolded, dark theme" width="380"> |
+
+Brazilian Portuguese (`pt-BR`): the integration has its own texts; the cards use the European Portuguese ones.
+
+Contributions for additional languages are welcome!
+
+## License
+
+[MIT](https://github.com/juju35/ha-sorties-france/blob/main/LICENSE)
+
+## Support
+
+If you find this project useful, you can support its development:
+
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>

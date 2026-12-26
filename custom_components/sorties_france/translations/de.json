@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ausflüge rund um einen Ort",
+        "description": "Die öffentlichen Veranstaltungen von OpenAgenda als offene Daten. Der Ort wird auf etwa einen Kilometer gerundet gesendet.",
+        "data": {
+          "name": "Name",
+          "location": "Ort"
+        }
+      },
+      "reconfigure": {
+        "title": "Ein anderer Ort",
+        "description": "Die öffentlichen Veranstaltungen von OpenAgenda als offene Daten. Der Ort wird auf etwa einen Kilometer gerundet gesendet.",
+        "data": {
+          "name": "Name",
+          "location": "Ort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die offenen Daten antworten nicht. Versuchen Sie es später erneut."
+    },
+    "abort": {
+      "already_configured": "Dieser Ort ist bereits eingerichtet.",
+      "reconfigure_successful": "Der Ort wurde geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Was gesucht wird",
+        "data": {
+          "radius": "Entfernung",
+          "days": "Tage im Voraus",
+          "calendar": "Kalender zum Hinzufügen"
+        },
+        "data_description": {
+          "calendar": "Die Karten haben dann eine Taste, die einen Ausflug zu diesem Kalender hinzufügt."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Ausflüge"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Ausflüge heute",
+        "unit_of_measurement": "Ausflüge"
+      },
+      "weekend": {
+        "name": "Ausflüge am Wochenende",
+        "unit_of_measurement": "Ausflüge"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Zu einem Kalender hinzufügen",
+      "description": "Fügt einen Ausflug zu einem Ihrer Kalender hinzu.",
+      "fields": {
+        "event": {
+          "name": "Ausflug",
+          "description": "Die Kennung des Ausflugs (uid), wie der Ausflugskalender sie angibt."
+        },
+        "calendar": {
+          "name": "Kalender zum Hinzufügen",
+          "description": "Der Kalender, sonst der aus den Optionen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Kein Kalender: Wählen Sie einen in den Optionen von Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Diesen Ausflug gibt es nicht mehr."
+    }
+  }
+}

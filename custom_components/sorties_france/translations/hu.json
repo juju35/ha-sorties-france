@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Programok egy hely körül",
+        "description": "Az OpenAgenda nyilvános eseményei nyílt adatként olvasva. A hely körülbelül egy kilométerre kerekítve kerül elküldésre.",
+        "data": {
+          "name": "Név",
+          "location": "Hely"
+        }
+      },
+      "reconfigure": {
+        "title": "Másik hely",
+        "description": "Az OpenAgenda nyilvános eseményei nyílt adatként olvasva. A hely körülbelül egy kilométerre kerekítve kerül elküldésre.",
+        "data": {
+          "name": "Név",
+          "location": "Hely"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "A nyílt adatok nem válaszolnak. Próbálja újra később."
+    },
+    "abort": {
+      "already_configured": "Ez a hely már be van állítva.",
+      "reconfigure_successful": "A hely megváltozott."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mit keressen",
+        "data": {
+          "radius": "Távolság",
+          "days": "Napok előre",
+          "calendar": "Naptár a hozzáadáshoz"
+        },
+        "data_description": {
+          "calendar": "A kártyákon ekkor van egy gomb, amely programot ad ehhez a naptárhoz."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Programok"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Mai programok",
+        "unit_of_measurement": "program"
+      },
+      "weekend": {
+        "name": "Hétvégi programok",
+        "unit_of_measurement": "program"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Hozzáadás egy naptárhoz",
+      "description": "Programot ad az egyik naptárához.",
+      "fields": {
+        "event": {
+          "name": "Program",
+          "description": "A program azonosítója (uid), ahogy a programok naptára megadja."
+        },
+        "calendar": {
+          "name": "Naptár a hozzáadáshoz",
+          "description": "A naptár, amelyhez hozzáad; egyébként a beállításokban lévő."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Nincs naptár a hozzáadáshoz: válasszon egyet a Sorties France beállításaiban."
+    },
+    "unknown_outing": {
+      "message": "Ez a program már nem létezik."
+    }
+  }
+}

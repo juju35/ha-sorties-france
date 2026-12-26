@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passeios à volta de um local",
+        "description": "Os eventos públicos do OpenAgenda, lidos como dados abertos. O local é enviado arredondado a cerca de um quilómetro.",
+        "data": {
+          "name": "Nome",
+          "location": "Lugar"
+        }
+      },
+      "reconfigure": {
+        "title": "Outro local",
+        "description": "Os eventos públicos do OpenAgenda, lidos como dados abertos. O local é enviado arredondado a cerca de um quilómetro.",
+        "data": {
+          "name": "Nome",
+          "location": "Lugar"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Os dados abertos não respondem. Tente mais tarde."
+    },
+    "abort": {
+      "already_configured": "Este local já está configurado.",
+      "reconfigure_successful": "O local foi alterado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "O que se procura",
+        "data": {
+          "radius": "Distância",
+          "days": "Dias seguintes",
+          "calendar": "Calendário onde adicionar"
+        },
+        "data_description": {
+          "calendar": "Os cartões têm então um botão que adiciona um passeio a este calendário."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Passeios"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Passeios hoje",
+        "unit_of_measurement": "passeios"
+      },
+      "weekend": {
+        "name": "Passeios este fim de semana",
+        "unit_of_measurement": "passeios"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Adicionar a um calendário",
+      "description": "Adiciona um passeio a um dos seus calendários.",
+      "fields": {
+        "event": {
+          "name": "Passeio",
+          "description": "O identificador do passeio (uid), tal como o calendário dos passeios o dá."
+        },
+        "calendar": {
+          "name": "Calendário onde adicionar",
+          "description": "O calendário onde adicionar; senão, o das opções."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Nenhum calendário onde adicionar: escolha um nas opções de Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Este passeio já não existe."
+    }
+  }
+}

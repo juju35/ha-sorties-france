@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Излети около едно място",
+        "description": "Публичните събития от OpenAgenda, четени като отворени данни. Мястото се изпраща закръглено до около километър.",
+        "data": {
+          "name": "Име",
+          "location": "Място"
+        }
+      },
+      "reconfigure": {
+        "title": "Друго място",
+        "description": "Публичните събития от OpenAgenda, четени като отворени данни. Мястото се изпраща закръглено до около километър.",
+        "data": {
+          "name": "Име",
+          "location": "Място"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Отворените данни не отговарят. Опитайте по-късно."
+    },
+    "abort": {
+      "already_configured": "Това място вече е настроено.",
+      "reconfigure_successful": "Мястото е променено."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Какво се търси",
+        "data": {
+          "radius": "Разстояние",
+          "days": "Дни напред",
+          "calendar": "Календар за добавяне"
+        },
+        "data_description": {
+          "calendar": "Тогава картите имат бутон, който добавя излет в този календар."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Излети"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Излети днес",
+        "unit_of_measurement": "излета"
+      },
+      "weekend": {
+        "name": "Излети този уикенд",
+        "unit_of_measurement": "излета"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Добави в календар",
+      "description": "Добавя излет в един от вашите календари.",
+      "fields": {
+        "event": {
+          "name": "Излет",
+          "description": "Идентификаторът на излета (uid), както го дава календарът на излетите."
+        },
+        "calendar": {
+          "name": "Календар за добавяне",
+          "description": "Календарът за добавяне, иначе този от опциите."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Няма календар за добавяне: изберете такъв в опциите на Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Този излет вече го няма."
+    }
+  }
+}

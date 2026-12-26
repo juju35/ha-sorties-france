@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Uitjes rond een plaats",
+        "description": "De openbare evenementen van OpenAgenda, gelezen als open data. De plaats wordt afgerond op ongeveer een kilometer verzonden.",
+        "data": {
+          "name": "Naam",
+          "location": "Plaats"
+        }
+      },
+      "reconfigure": {
+        "title": "Een andere plaats",
+        "description": "De openbare evenementen van OpenAgenda, gelezen als open data. De plaats wordt afgerond op ongeveer een kilometer verzonden.",
+        "data": {
+          "name": "Naam",
+          "location": "Plaats"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De open data antwoorden niet. Probeer het later opnieuw."
+    },
+    "abort": {
+      "already_configured": "Deze plaats is al ingesteld.",
+      "reconfigure_successful": "De plaats is gewijzigd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wat er wordt gezocht",
+        "data": {
+          "radius": "Afstand",
+          "days": "Dagen vooruit",
+          "calendar": "Agenda om aan toe te voegen"
+        },
+        "data_description": {
+          "calendar": "De kaarten hebben dan een knop die een uitje aan deze agenda toevoegt."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Uitjes"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Uitjes vandaag",
+        "unit_of_measurement": "uitjes"
+      },
+      "weekend": {
+        "name": "Uitjes dit weekend",
+        "unit_of_measurement": "uitjes"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Aan een agenda toevoegen",
+      "description": "Voegt een uitje toe aan een van je agenda's.",
+      "fields": {
+        "event": {
+          "name": "Uitje",
+          "description": "De identificatie van het uitje (uid), zoals de agenda van de uitjes die geeft."
+        },
+        "calendar": {
+          "name": "Agenda om aan toe te voegen",
+          "description": "De agenda om aan toe te voegen, anders die van de opties."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Geen agenda om aan toe te voegen: kies er een in de opties van Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Dit uitje bestaat niet meer."
+    }
+  }
+}

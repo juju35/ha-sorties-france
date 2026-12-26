@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Les sorties autour d'un lieu",
+        "description": "Les événements publics d'OpenAgenda, lus en données ouvertes. Le lieu est envoyé arrondi à un kilomètre environ.",
+        "data": {
+          "name": "Nom",
+          "location": "Lieu"
+        }
+      },
+      "reconfigure": {
+        "title": "Un autre lieu",
+        "description": "Les événements publics d'OpenAgenda, lus en données ouvertes. Le lieu est envoyé arrondi à un kilomètre environ.",
+        "data": {
+          "name": "Nom",
+          "location": "Lieu"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Les données ouvertes ne répondent pas. Réessayez plus tard."
+    },
+    "abort": {
+      "already_configured": "Ce lieu est déjà configuré.",
+      "reconfigure_successful": "Le lieu a été changé."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ce qui est cherché",
+        "data": {
+          "radius": "Distance",
+          "days": "Jours à venir",
+          "calendar": "Agenda où ajouter"
+        },
+        "data_description": {
+          "calendar": "Les cartes ont alors un bouton qui ajoute une sortie à cet agenda."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Sorties"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Sorties aujourd'hui",
+        "unit_of_measurement": "sorties"
+      },
+      "weekend": {
+        "name": "Sorties ce week-end",
+        "unit_of_measurement": "sorties"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Ajouter à un agenda",
+      "description": "Ajoute une sortie à l'un de vos agendas.",
+      "fields": {
+        "event": {
+          "name": "Sortie",
+          "description": "L'identifiant de la sortie (uid), tel que l'agenda des sorties le donne."
+        },
+        "calendar": {
+          "name": "Agenda où ajouter",
+          "description": "L'agenda où ajouter, celui des options sauf mention contraire."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Aucun agenda où ajouter : choisissez-en un dans les options de Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Cette sortie n'existe plus."
+    }
+  }
+}

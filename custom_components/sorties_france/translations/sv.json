@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Utflykter kring en plats",
+        "description": "De offentliga evenemangen på OpenAgenda, lästa som öppna data. Platsen skickas avrundad till ungefär en kilometer.",
+        "data": {
+          "name": "Namn",
+          "location": "Plats"
+        }
+      },
+      "reconfigure": {
+        "title": "En annan plats",
+        "description": "De offentliga evenemangen på OpenAgenda, lästa som öppna data. Platsen skickas avrundad till ungefär en kilometer.",
+        "data": {
+          "name": "Namn",
+          "location": "Plats"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De öppna data svarar inte. Försök igen senare."
+    },
+    "abort": {
+      "already_configured": "Den här platsen är redan konfigurerad.",
+      "reconfigure_successful": "Platsen har ändrats."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vad som söks",
+        "data": {
+          "radius": "Avstånd",
+          "days": "Dagar framåt",
+          "calendar": "Kalender att lägga till i"
+        },
+        "data_description": {
+          "calendar": "Korten får då en knapp som lägger till en utflykt i den här kalendern."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Utflykter"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Utflykter i dag",
+        "unit_of_measurement": "utflykter"
+      },
+      "weekend": {
+        "name": "Utflykter i helgen",
+        "unit_of_measurement": "utflykter"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Lägg till i en kalender",
+      "description": "Lägger till en utflykt i en av dina kalendrar.",
+      "fields": {
+        "event": {
+          "name": "Utflykt",
+          "description": "Utflyktens id (uid), som utflyktskalendern anger."
+        },
+        "calendar": {
+          "name": "Kalender att lägga till i",
+          "description": "Kalendern att lägga till i, annars den i alternativen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Ingen kalender att lägga till i: välj en i alternativen för Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Den här utflykten finns inte längre."
+    }
+  }
+}

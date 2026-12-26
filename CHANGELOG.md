@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0 - 2026-12-26
+
+### Features
+
+- First version: the public events around a place in France, from the open data of OpenAgenda, without any account
+- A calendar entity with the outings, and sensors for how many are left today and this weekend
+- `custom:sorties-card` and `custom:sorties-mini-card`, shipped with the integration: day by day, with filters for the weekend, children and the distance
+- A button and an action that add an outing to one of your calendars
+- Illustrated header: a village square with today's date on its notice board, by day and by night

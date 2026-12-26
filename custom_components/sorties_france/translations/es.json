@@ -1,0 +1,86 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Salidas alrededor de un lugar",
+        "description": "Los eventos públicos de OpenAgenda, leídos como datos abiertos. El lugar se envía redondeado a un kilómetro aproximadamente.",
+        "data": {
+          "name": "Nombre",
+          "location": "Lugar"
+        }
+      },
+      "reconfigure": {
+        "title": "Otro lugar",
+        "description": "Los eventos públicos de OpenAgenda, leídos como datos abiertos. El lugar se envía redondeado a un kilómetro aproximadamente.",
+        "data": {
+          "name": "Nombre",
+          "location": "Lugar"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Los datos abiertos no responden. Inténtelo más tarde."
+    },
+    "abort": {
+      "already_configured": "Este lugar ya está configurado.",
+      "reconfigure_successful": "El lugar se ha cambiado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Qué se busca",
+        "data": {
+          "radius": "Distancia",
+          "days": "Días por delante",
+          "calendar": "Calendario donde añadir"
+        },
+        "data_description": {
+          "calendar": "Las tarjetas tienen entonces un botón que añade una salida a este calendario."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Salidas"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Salidas hoy",
+        "unit_of_measurement": "salidas"
+      },
+      "weekend": {
+        "name": "Salidas este fin de semana",
+        "unit_of_measurement": "salidas"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Añadir a un calendario",
+      "description": "Añade una salida a uno de sus calendarios.",
+      "fields": {
+        "event": {
+          "name": "Salida",
+          "description": "El identificador de la salida (uid), tal como lo da el calendario de salidas."
+        },
+        "calendar": {
+          "name": "Calendario donde añadir",
+          "description": "El calendario donde añadir; si no, el de las opciones."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Ningún calendario donde añadir: elija uno en las opciones de Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Esta salida ya no existe."
+    }
+  }
+}
