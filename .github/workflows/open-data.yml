@@ -1,0 +1,41 @@
+name: Open data
+
+# The tests imitate the open data: this reads the real one, every week and when what reads it changes.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - custom_components/sorties_france/api.py
+      - custom_components/sorties_france/outings.py
+      - scripts/check_open_data.py
+      - .github/workflows/open-data.yml
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-data-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  read:
+    name: Read the real open data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Home Assistant
+        run: pip install pytest-homeassistant-custom-component==0.13.269 "pycares<5"
+
+      - name: Read a few towns
+        run: python scripts/check_open_data.py

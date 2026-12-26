@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Outings around a place",
+        "description": "The public events published on OpenAgenda, read as open data. The place is sent rounded to about a kilometre.",
+        "data": {
+          "name": "Name",
+          "location": "Place"
+        }
+      },
+      "reconfigure": {
+        "title": "Another place",
+        "description": "The public events published on OpenAgenda, read as open data. The place is sent rounded to about a kilometre.",
+        "data": {
+          "name": "Name",
+          "location": "Place"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The open data does not answer. Try again later."
+    },
+    "abort": {
+      "already_configured": "This place is already set up.",
+      "reconfigure_successful": "The place was changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What is looked for",
+        "data": {
+          "radius": "Distance",
+          "days": "Days ahead",
+          "calendar": "Calendar to add to",
+          "kinds": "Types",
+          "interests": "Interests"
+        },
+        "data_description": {
+          "calendar": "The cards then have a button that adds an outing to this calendar.",
+          "kinds": "Only these types. None chosen: all of them.",
+          "interests": "Pick some or type your own words, in French as the events are. Their outings are shown whatever their type."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Outings"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Outings today",
+        "unit_of_measurement": "outings"
+      },
+      "weekend": {
+        "name": "Outings this weekend",
+        "unit_of_measurement": "outings"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Add to a calendar",
+      "description": "Adds an outing to one of your calendars.",
+      "fields": {
+        "event": {
+          "name": "Outing",
+          "description": "The identifier of the outing (uid), as the calendar of the outings gives it."
+        },
+        "calendar": {
+          "name": "Calendar to add to",
+          "description": "The calendar to add to, the one of the options unless told."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "No calendar to add to: choose one in the options of Sorties France."
+    },
+    "unknown_outing": {
+      "message": "This outing is no longer there."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Markets",
+        "workshop": "Workshops",
+        "reading": "Reading and tales",
+        "music": "Music",
+        "show": "Shows",
+        "cinema": "Cinema",
+        "exhibition": "Exhibitions",
+        "sport": "Sport",
+        "nature": "Nature and walks",
+        "visit": "Visits",
+        "talk": "Talks",
+        "party": "Fairs and games",
+        "other": "Other"
+      }
+    }
+  }
+}

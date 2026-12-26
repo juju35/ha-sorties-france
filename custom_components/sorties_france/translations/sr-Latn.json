@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Izleti oko jednog mesta",
+        "description": "Javni događaji sa OpenAgenda, čitani kao otvoreni podaci. Mesto se šalje zaokruženo na oko jedan kilometar.",
+        "data": {
+          "name": "Naziv",
+          "location": "Mesto"
+        }
+      },
+      "reconfigure": {
+        "title": "Drugo mesto",
+        "description": "Javni događaji sa OpenAgenda, čitani kao otvoreni podaci. Mesto se šalje zaokruženo na oko jedan kilometar.",
+        "data": {
+          "name": "Naziv",
+          "location": "Mesto"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Otvoreni podaci ne odgovaraju. Pokušajte kasnije."
+    },
+    "abort": {
+      "already_configured": "Ovo mesto je već podešeno.",
+      "reconfigure_successful": "Mesto je promenjeno."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Šta se traži",
+        "data": {
+          "radius": "Udaljenost",
+          "days": "Dana unapred",
+          "calendar": "Kalendar za dodavanje",
+          "kinds": "Vrste",
+          "interests": "Interesovanja"
+        },
+        "data_description": {
+          "calendar": "Kartice tada imaju dugme koje dodaje izlet u ovaj kalendar.",
+          "kinds": "Samo ove vrste. Ako nije izabrana nijedna: sve.",
+          "interests": "Izaberite neka ili upišite svoje reči, na francuskom kao i događaji. Njihovi izleti se prikazuju bez obzira na vrstu."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Izleti"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Izleti danas",
+        "unit_of_measurement": "izleta"
+      },
+      "weekend": {
+        "name": "Izleti ovog vikenda",
+        "unit_of_measurement": "izleta"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Dodaj u kalendar",
+      "description": "Dodaje izlet u jedan od vaših kalendara.",
+      "fields": {
+        "event": {
+          "name": "Izlet",
+          "description": "Oznaka izleta (uid), kako je daje kalendar izleta."
+        },
+        "calendar": {
+          "name": "Kalendar za dodavanje",
+          "description": "Kalendar za dodavanje, inače onaj iz opcija."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Nema kalendara za dodavanje: izaberite ga u opcijama za Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Ovaj izlet više ne postoji."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Pijace",
+        "workshop": "Radionice",
+        "reading": "Čitanje i priče",
+        "music": "Muzika",
+        "show": "Predstave",
+        "cinema": "Bioskop",
+        "exhibition": "Izložbe",
+        "sport": "Sport",
+        "nature": "Priroda i šetnje",
+        "visit": "Obilasci",
+        "talk": "Razgovori",
+        "party": "Proslave i igre",
+        "other": "Ostalo"
+      }
+    }
+  }
+}

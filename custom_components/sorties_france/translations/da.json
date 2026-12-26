@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Udflugter omkring et sted",
+        "description": "De offentlige begivenheder på OpenAgenda, læst som åbne data. Stedet sendes afrundet til omkring en kilometer.",
+        "data": {
+          "name": "Navn",
+          "location": "Sted"
+        }
+      },
+      "reconfigure": {
+        "title": "Et andet sted",
+        "description": "De offentlige begivenheder på OpenAgenda, læst som åbne data. Stedet sendes afrundet til omkring en kilometer.",
+        "data": {
+          "name": "Navn",
+          "location": "Sted"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De åbne data svarer ikke. Prøv igen senere."
+    },
+    "abort": {
+      "already_configured": "Dette sted er allerede konfigureret.",
+      "reconfigure_successful": "Stedet er ændret."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hvad der søges efter",
+        "data": {
+          "radius": "Afstand",
+          "days": "Dage frem",
+          "calendar": "Kalender at føje til",
+          "kinds": "Typer",
+          "interests": "Interesser"
+        },
+        "data_description": {
+          "calendar": "Kortene har så en knap, der føjer en udflugt til denne kalender.",
+          "kinds": "Kun disse typer. Ingen valgt: alle.",
+          "interests": "Vælg nogle, eller skriv dine egne ord på fransk som begivenhederne. Deres udflugter vises uanset type."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Udflugter"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Udflugter i dag",
+        "unit_of_measurement": "udflugter"
+      },
+      "weekend": {
+        "name": "Udflugter i weekenden",
+        "unit_of_measurement": "udflugter"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Føj til en kalender",
+      "description": "Føjer en udflugt til en af dine kalendere.",
+      "fields": {
+        "event": {
+          "name": "Udflugt",
+          "description": "Udflugtens id (uid), som udflugtskalenderen angiver."
+        },
+        "calendar": {
+          "name": "Kalender at føje til",
+          "description": "Kalenderen at føje til, ellers den fra indstillingerne."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Ingen kalender at føje til: vælg en i indstillingerne for Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Denne udflugt findes ikke længere."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Markeder",
+        "workshop": "Workshops",
+        "reading": "Læsning og fortælling",
+        "music": "Musik",
+        "show": "Forestillinger",
+        "cinema": "Biograf",
+        "exhibition": "Udstillinger",
+        "sport": "Sport",
+        "nature": "Natur og gåture",
+        "visit": "Rundvisninger",
+        "talk": "Foredrag",
+        "party": "Fester og spil",
+        "other": "Andet"
+      }
+    }
+  }
+}

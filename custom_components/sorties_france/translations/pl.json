@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wyjścia wokół miejsca",
+        "description": "Publiczne wydarzenia z OpenAgenda, czytane jako otwarte dane. Miejsce jest wysyłane w zaokrągleniu do około kilometra.",
+        "data": {
+          "name": "Nazwa",
+          "location": "Miejsce"
+        }
+      },
+      "reconfigure": {
+        "title": "Inne miejsce",
+        "description": "Publiczne wydarzenia z OpenAgenda, czytane jako otwarte dane. Miejsce jest wysyłane w zaokrągleniu do około kilometra.",
+        "data": {
+          "name": "Nazwa",
+          "location": "Miejsce"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Otwarte dane nie odpowiadają. Spróbuj później."
+    },
+    "abort": {
+      "already_configured": "To miejsce jest już skonfigurowane.",
+      "reconfigure_successful": "Miejsce zostało zmienione."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Czego szukać",
+        "data": {
+          "radius": "Odległość",
+          "days": "Dni naprzód",
+          "calendar": "Kalendarz do dodawania",
+          "kinds": "Rodzaje",
+          "interests": "Zainteresowania"
+        },
+        "data_description": {
+          "calendar": "Karty mają wtedy przycisk, który dodaje wyjście do tego kalendarza.",
+          "kinds": "Tylko te rodzaje. Żaden nie wybrany: wszystkie.",
+          "interests": "Wybierz niektóre lub wpisz własne słowa, po francusku jak wydarzenia. Ich wyjścia są pokazywane bez względu na rodzaj."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Wyjścia"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Wyjścia dziś",
+        "unit_of_measurement": "wyjść"
+      },
+      "weekend": {
+        "name": "Wyjścia w ten weekend",
+        "unit_of_measurement": "wyjść"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Dodaj do kalendarza",
+      "description": "Dodaje wyjście do jednego z Twoich kalendarzy.",
+      "fields": {
+        "event": {
+          "name": "Wyjście",
+          "description": "Identyfikator wyjścia (uid), podany przez kalendarz wyjść."
+        },
+        "calendar": {
+          "name": "Kalendarz do dodawania",
+          "description": "Kalendarz, do którego dodać, w przeciwnym razie ten z opcji."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Brak kalendarza do dodawania: wybierz go w opcjach Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Tego wyjścia już nie ma."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Targi",
+        "workshop": "Warsztaty",
+        "reading": "Czytanie i opowieści",
+        "music": "Muzyka",
+        "show": "Spektakle",
+        "cinema": "Kino",
+        "exhibition": "Wystawy",
+        "sport": "Sport",
+        "nature": "Przyroda i spacery",
+        "visit": "Zwiedzanie",
+        "talk": "Spotkania",
+        "party": "Zabawy i gry",
+        "other": "Inne"
+      }
+    }
+  }
+}

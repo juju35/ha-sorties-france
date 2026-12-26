@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Utflykter kring en plats",
+        "description": "De offentliga evenemangen på OpenAgenda, lästa som öppna data. Platsen skickas avrundad till ungefär en kilometer.",
+        "data": {
+          "name": "Namn",
+          "location": "Plats"
+        }
+      },
+      "reconfigure": {
+        "title": "En annan plats",
+        "description": "De offentliga evenemangen på OpenAgenda, lästa som öppna data. Platsen skickas avrundad till ungefär en kilometer.",
+        "data": {
+          "name": "Namn",
+          "location": "Plats"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De öppna data svarar inte. Försök igen senare."
+    },
+    "abort": {
+      "already_configured": "Den här platsen är redan konfigurerad.",
+      "reconfigure_successful": "Platsen har ändrats."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vad som söks",
+        "data": {
+          "radius": "Avstånd",
+          "days": "Dagar framåt",
+          "calendar": "Kalender att lägga till i",
+          "kinds": "Typer",
+          "interests": "Intressen"
+        },
+        "data_description": {
+          "calendar": "Korten får då en knapp som lägger till en utflykt i den här kalendern.",
+          "kinds": "Bara dessa typer. Ingen vald: alla.",
+          "interests": "Välj några eller skriv egna ord, på franska som evenemangen. Deras utflykter visas oavsett typ."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Utflykter"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Utflykter i dag",
+        "unit_of_measurement": "utflykter"
+      },
+      "weekend": {
+        "name": "Utflykter i helgen",
+        "unit_of_measurement": "utflykter"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Lägg till i en kalender",
+      "description": "Lägger till en utflykt i en av dina kalendrar.",
+      "fields": {
+        "event": {
+          "name": "Utflykt",
+          "description": "Utflyktens id (uid), som utflyktskalendern anger."
+        },
+        "calendar": {
+          "name": "Kalender att lägga till i",
+          "description": "Kalendern att lägga till i, annars den i alternativen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Ingen kalender att lägga till i: välj en i alternativen för Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Den här utflykten finns inte längre."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Marknader",
+        "workshop": "Workshoppar",
+        "reading": "Läsning och sagor",
+        "music": "Musik",
+        "show": "Föreställningar",
+        "cinema": "Bio",
+        "exhibition": "Utställningar",
+        "sport": "Sport",
+        "nature": "Natur och promenader",
+        "visit": "Visningar",
+        "talk": "Föredrag",
+        "party": "Fester och spel",
+        "other": "Övrigt"
+      }
+    }
+  }
+}

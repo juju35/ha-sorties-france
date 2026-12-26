@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ieșiri în jurul unui loc",
+        "description": "Evenimentele publice de pe OpenAgenda, citite ca date deschise. Locul este trimis rotunjit la aproximativ un kilometru.",
+        "data": {
+          "name": "Nume",
+          "location": "Loc"
+        }
+      },
+      "reconfigure": {
+        "title": "Alt loc",
+        "description": "Evenimentele publice de pe OpenAgenda, citite ca date deschise. Locul este trimis rotunjit la aproximativ un kilometru.",
+        "data": {
+          "name": "Nume",
+          "location": "Loc"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Datele deschise nu răspund. Încercați mai târziu."
+    },
+    "abort": {
+      "already_configured": "Acest loc este deja configurat.",
+      "reconfigure_successful": "Locul a fost schimbat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ce se caută",
+        "data": {
+          "radius": "Distanță",
+          "days": "Zile înainte",
+          "calendar": "Calendar în care se adaugă",
+          "kinds": "Tipuri",
+          "interests": "Interese"
+        },
+        "data_description": {
+          "calendar": "Cardurile au atunci un buton care adaugă o ieșire în acest calendar.",
+          "kinds": "Doar aceste tipuri. Niciunul ales: toate.",
+          "interests": "Alegeți câteva sau scrieți propriile cuvinte, în franceză ca evenimentele. Ieșirile lor sunt afișate indiferent de tip."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Ieșiri"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Ieșiri azi",
+        "unit_of_measurement": "ieșiri"
+      },
+      "weekend": {
+        "name": "Ieșiri în weekend",
+        "unit_of_measurement": "ieșiri"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Adaugă într-un calendar",
+      "description": "Adaugă o ieșire într-unul dintre calendarele dvs.",
+      "fields": {
+        "event": {
+          "name": "Ieșire",
+          "description": "Identificatorul ieșirii (uid), așa cum îl dă calendarul ieșirilor."
+        },
+        "calendar": {
+          "name": "Calendar în care se adaugă",
+          "description": "Calendarul în care se adaugă, altfel cel din opțiuni."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Niciun calendar în care să se adauge: alegeți unul în opțiunile Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Această ieșire nu mai există."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Piețe",
+        "workshop": "Ateliere",
+        "reading": "Lectură și povești",
+        "music": "Muzică",
+        "show": "Spectacole",
+        "cinema": "Cinema",
+        "exhibition": "Expoziții",
+        "sport": "Sport",
+        "nature": "Natură și plimbări",
+        "visit": "Vizite",
+        "talk": "Întâlniri",
+        "party": "Serbări și jocuri",
+        "other": "Altele"
+      }
+    }
+  }
+}

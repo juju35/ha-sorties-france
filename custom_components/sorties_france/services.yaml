@@ -1,0 +1,14 @@
+add_to_calendar:
+  target:
+    entity:
+      integration: sorties_france
+      domain: calendar
+  fields:
+    event:
+      required: true
+      selector:
+        text:
+    calendar:
+      selector:
+        entity:
+          domain: calendar

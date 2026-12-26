@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Výlety v okolí místa",
+        "description": "Veřejné akce z OpenAgenda čtené jako otevřená data. Místo se odesílá zaokrouhlené přibližně na kilometr.",
+        "data": {
+          "name": "Název",
+          "location": "Místo"
+        }
+      },
+      "reconfigure": {
+        "title": "Jiné místo",
+        "description": "Veřejné akce z OpenAgenda čtené jako otevřená data. Místo se odesílá zaokrouhlené přibližně na kilometr.",
+        "data": {
+          "name": "Název",
+          "location": "Místo"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Otevřená data neodpovídají. Zkuste to později."
+    },
+    "abort": {
+      "already_configured": "Toto místo je už nastavené.",
+      "reconfigure_successful": "Místo bylo změněno."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Co se hledá",
+        "data": {
+          "radius": "Vzdálenost",
+          "days": "Dní dopředu",
+          "calendar": "Kalendář pro přidávání",
+          "kinds": "Druhy",
+          "interests": "Zájmy"
+        },
+        "data_description": {
+          "calendar": "Karty pak mají tlačítko, které přidá výlet do tohoto kalendáře.",
+          "kinds": "Jen tyto druhy. Není-li vybrán žádný: všechny.",
+          "interests": "Vyberte některé nebo napište vlastní slova, francouzsky jako akce. Jejich výlety se zobrazí bez ohledu na druh."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Výlety"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Výlety dnes",
+        "unit_of_measurement": "výletů"
+      },
+      "weekend": {
+        "name": "Výlety tento víkend",
+        "unit_of_measurement": "výletů"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Přidat do kalendáře",
+      "description": "Přidá výlet do jednoho z vašich kalendářů.",
+      "fields": {
+        "event": {
+          "name": "Výlet",
+          "description": "Identifikátor výletu (uid), jak ho uvádí kalendář výletů."
+        },
+        "calendar": {
+          "name": "Kalendář pro přidávání",
+          "description": "Kalendář, do kterého přidat, jinak ten z možností."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Žádný kalendář pro přidávání: vyberte ho v možnostech Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Tento výlet už neexistuje."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Trhy",
+        "workshop": "Dílny",
+        "reading": "Čtení a pohádky",
+        "music": "Hudba",
+        "show": "Představení",
+        "cinema": "Kino",
+        "exhibition": "Výstavy",
+        "sport": "Sport",
+        "nature": "Příroda a procházky",
+        "visit": "Prohlídky",
+        "talk": "Besedy",
+        "party": "Slavnosti a hry",
+        "other": "Jiné"
+      }
+    }
+  }
+}

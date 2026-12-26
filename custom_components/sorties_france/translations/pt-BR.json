@@ -1,0 +1,109 @@
+{
+  "title": "Sorties France",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passeios ao redor de um lugar",
+        "description": "Os eventos públicos do OpenAgenda, lidos como dados abertos. O lugar é enviado arredondado a cerca de um quilômetro.",
+        "data": {
+          "name": "Nome",
+          "location": "Lugar"
+        }
+      },
+      "reconfigure": {
+        "title": "Outro lugar",
+        "description": "Os eventos públicos do OpenAgenda, lidos como dados abertos. O lugar é enviado arredondado a cerca de um quilômetro.",
+        "data": {
+          "name": "Nome",
+          "location": "Lugar"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Os dados abertos não respondem. Tente mais tarde."
+    },
+    "abort": {
+      "already_configured": "Este lugar já está configurado.",
+      "reconfigure_successful": "O lugar foi alterado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "O que se procura",
+        "data": {
+          "radius": "Distância",
+          "days": "Dias à frente",
+          "calendar": "Calendário para adicionar",
+          "kinds": "Tipos",
+          "interests": "Interesses"
+        },
+        "data_description": {
+          "calendar": "Os cartões passam a ter um botão que adiciona um passeio a este calendário.",
+          "kinds": "Somente estes tipos. Nenhum escolhido: todos.",
+          "interests": "Escolha alguns ou digite suas próprias palavras, em francês como os eventos. Os passeios deles aparecem seja qual for o tipo."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "outings": {
+        "name": "Passeios"
+      }
+    },
+    "sensor": {
+      "today": {
+        "name": "Passeios hoje",
+        "unit_of_measurement": "passeios"
+      },
+      "weekend": {
+        "name": "Passeios neste fim de semana",
+        "unit_of_measurement": "passeios"
+      }
+    }
+  },
+  "services": {
+    "add_to_calendar": {
+      "name": "Adicionar a um calendário",
+      "description": "Adiciona um passeio a um dos seus calendários.",
+      "fields": {
+        "event": {
+          "name": "Passeio",
+          "description": "O identificador do passeio (uid), como o calendário de passeios informa."
+        },
+        "calendar": {
+          "name": "Calendário para adicionar",
+          "description": "O calendário para adicionar; se não, o das opções."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_calendar": {
+      "message": "Nenhum calendário para adicionar: escolha um nas opções de Sorties France."
+    },
+    "unknown_outing": {
+      "message": "Este passeio não existe mais."
+    }
+  },
+  "selector": {
+    "kinds": {
+      "options": {
+        "market": "Feiras",
+        "workshop": "Oficinas",
+        "reading": "Leitura e contos",
+        "music": "Música",
+        "show": "Espetáculos",
+        "cinema": "Cinema",
+        "exhibition": "Exposições",
+        "sport": "Esporte",
+        "nature": "Natureza e caminhadas",
+        "visit": "Visitas",
+        "talk": "Palestras",
+        "party": "Festas e jogos",
+        "other": "Outros"
+      }
+    }
+  }
+}
