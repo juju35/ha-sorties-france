@@ -168,6 +168,7 @@ automation:
 - **For children** keeps the outings whose age is given and under 13. An outing without an age says nothing about it and is left out of this filter.
 - **Kind** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title and the keywords.
 - An event on more than 3 days of the same week is taken for an exhibition; a market every Saturday is not.
+- Around a big city with more than 1,500 events, they are read within a shorter distance, the one the card then tells.
 - The card shows the next 14 days with an outing. Where there are more than 1,000 outings, each day keeps the nearest ones.
 - When the open data does not answer, what was known stays for two days; it is asked again after 30 minutes, then less and less often.
 

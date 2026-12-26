@@ -63,6 +63,29 @@ async def test_what_is_asked(hass: HomeAssistant, portal) -> None:
     assert "lastdate_end >= date'2026-06-10T08:00:00Z' and firstdate_begin <= date'2026-06-17T22:00:00Z'" in where
 
 
+async def test_a_big_city_is_read_nearer_but_whole(hass: HomeAssistant, portal, hass_ws_client, monkeypatch) -> None:
+    monkeypatch.setattr("custom_components.sorties_france.api.MAX_PAGES", 2)
+    # 400 events, spread from the home to 20 km; the portal does not know distances: the test filters for it.
+    everything = [event(str(i), "Fête", slot(12, 9), north=i / 400 * 0.18) for i in range(400)]
+
+    def near(query: dict[str, str]) -> list:
+        km = float(query["where"].split("', ")[1].split("km")[0])
+        return [e for e in everything if (e["location_coordinates"]["lat"] - 47.512345) * 111.2 <= km]
+
+    portal.near = near
+    coordinator = await setup(hass, entry_of())
+    assert 1 < coordinator.reach < 20
+    # All those within the distance told, none missing.
+    within = [
+        e["uid"] for e in everything if (e["location_coordinates"]["lat"] - 47.512345) * 111.2 < coordinator.reach
+    ]
+    assert {o.uid for o in coordinator.data} >= set(within[:-1]) and len(within) > 50
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/subscribe", "entity_id": CALENDAR})
+    await client.receive_json()
+    assert (await client.receive_json())["event"]["radius"] == coordinator.reach
+
+
 async def test_an_outing_is_added_and_remembered(hass: HomeAssistant, portal, hass_ws_client) -> None:
     entry = entry_of(calendar=TARGET)
     coordinator = await setup(hass, entry)

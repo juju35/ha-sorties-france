@@ -55,6 +55,8 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         self.api = SortiesApi(async_get_clientsession(hass))
         self.home: tuple[float, float] = (entry.data[CONF_LATITUDE], entry.data[CONF_LONGITUDE])
         self.radius: float = entry.options.get(CONF_RADIUS, DEFAULT_RADIUS)
+        # How far the outings were read: nearer than asked where there are too many.
+        self.reach = self.radius
         self.days = int(entry.options.get(CONF_DAYS, DEFAULT_DAYS))
         self.target: str | None = entry.options.get(CONF_CALENDAR) or None
         self._store = store_of(hass, entry.entry_id)
@@ -86,7 +88,7 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         start = dt_util.now()
         end = start.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=self.days + 1)
         try:
-            events = await self.api.async_events(*self.home, self.radius, start, end)
+            events, reach = await self.api.async_events(*self.home, self.radius, start, end)
         except SortiesError as err:
             self._misses += 1
             self.update_interval = min(RETRY_INTERVAL * 2 ** min(self._misses - 1, 5), UPDATE_INTERVAL)
@@ -97,7 +99,8 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         self._misses = 0
         self.update_interval = UPDATE_INTERVAL
         self._read_at = dt_util.utcnow()
-        return await self.hass.async_add_executor_job(read, events, self.home, self.radius, start, end)
+        self.reach = reach
+        return await self.hass.async_add_executor_job(read, events, self.home, reach, start, end)
 
     @property
     def outings(self) -> list[Outing]:

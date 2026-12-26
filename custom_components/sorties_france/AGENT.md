@@ -26,8 +26,10 @@ custom_components/sorties_france/
 ## Rules
 - The place is rounded to 2 decimals before it is sent; errors of aiohttp hold the address asked: `api.py` replaces
   them (`from None`).
+- More than 1,500 events around: they are read within a shorter distance (`reach`, what the cards say), all of them.
 - An event has several dates (`timings`): one Outing per date, its `id` is the event and the date.
 - Cancelled, postponed and online events are left out. More than 3 days within a week: `long_run`, in the cards only.
+- `scripts/check_open_data.py` reads the real open data (Open data workflow: every week, and when the reading changes).
 - Only an `https` page goes to the cards, which check it again.
 - `add_to_calendar` calls `calendar.create_event` with the context of the caller, so their permissions apply.
 - `sorties_france/subscribe` follows the place across the reloads of its entry (`SIGNAL_LOADED`): each has its own coordinator.

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -22,7 +21,6 @@ from homeassistant.helpers.selector import (
     NumberSelectorMode,
     TextSelector,
 )
-from homeassistant.util import dt as dt_util
 
 from .api import SortiesApi, SortiesError
 from .const import (
@@ -80,13 +78,10 @@ class SortiesConfigFlow(ConfigFlow, domain=DOMAIN):
         """The distance, the days and the calendar."""
         return SortiesOptionsFlow()
 
-    async def _async_check(self, place: dict[str, float]) -> dict[str, str]:
+    async def _async_check(self) -> dict[str, str]:
         """Does the open data answer?"""
-        now = dt_util.now()
         try:
-            await SortiesApi(async_get_clientsession(self.hass)).async_events(
-                place[CONF_LATITUDE], place[CONF_LONGITUDE], DEFAULT_RADIUS, now, now + timedelta(days=1), pages=1
-            )
+            await SortiesApi(async_get_clientsession(self.hass)).async_answers()
         except SortiesError as err:
             _LOGGER.debug("Open data: %s", err)
             return {"base": "cannot_connect"}
@@ -110,7 +105,7 @@ class SortiesConfigFlow(ConfigFlow, domain=DOMAIN):
             name = user_input[CONF_NAME].strip() or name
             place = {key: user_input[CONF_LOCATION][key] for key in place}
             self._async_abort_entries_match(place)
-            errors = await self._async_check(place)
+            errors = await self._async_check()
             if not errors:
                 return self.async_create_entry(title=name, data=place)
         return self._form("user", name, place, errors)
@@ -123,7 +118,7 @@ class SortiesConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             name = user_input[CONF_NAME].strip() or name
             place = {key: user_input[CONF_LOCATION][key] for key in (CONF_LATITUDE, CONF_LONGITUDE)}
-            errors = await self._async_check(place)
+            errors = await self._async_check()
             if not errors:
                 return self.async_update_reload_and_abort(entry, title=name, data=place)
         return self._form("reconfigure", name, place, errors)

@@ -37,7 +37,7 @@ def seen_by(coordinator: SortiesCoordinator, user: User) -> dict[str, Any]:
     """What the cards are given; `can_add`: there is a calendar to add to, and this user may write in it."""
     target = coordinator.target
     return {
-        "radius": coordinator.radius,
+        "radius": coordinator.reach,
         "can_add": bool(target and user.permissions.check_entity(target, POLICY_CONTROL)),
         "added": list(coordinator.added),
         "outings": [o.shown() for o in nearest(coordinator.outings, MAX_SHOWN, dt_util.get_default_time_zone())],

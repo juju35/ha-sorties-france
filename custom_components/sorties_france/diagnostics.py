@@ -20,6 +20,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sorties
         "last_update_success": coordinator.last_update_success,
         "last_error": type(coordinator.last_exception).__name__ if coordinator.last_exception else None,
         "radius": coordinator.radius,
+        "reach": coordinator.reach,
         "days": coordinator.days,
         "has_calendar": coordinator.target is not None,
         "outings": len(outings),

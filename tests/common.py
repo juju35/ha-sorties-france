@@ -71,6 +71,8 @@ class Portal:
         self.status = 200
         self.body: bytes | None = None
         self.requests: list[dict[str, str]] = []
+        # What is around, from the question asked; everything unless told.
+        self.near = lambda query: self.events
 
     def app(self) -> web.Application:
         app = web.Application()
@@ -82,8 +84,9 @@ class Portal:
         self.requests.append(query)
         if self.status != 200 or self.body is not None:
             return web.Response(status=self.status, body=self.body)
-        first, size = int(query["offset"]), int(query["limit"])
-        return web.json_response({"total_count": len(self.events), "results": self.events[first : first + size]})
+        first, size = int(query.get("offset", 0)), int(query["limit"])
+        found = self.near(query)
+        return web.json_response({"total_count": len(found), "results": found[first : first + size]})
 
 
 def entry_of(entry_id: str = "home", **options: Any) -> MockConfigEntry:
