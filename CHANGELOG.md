@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 - 2026-12-27
+
+### Fixes
+
+- With the classic header (`illustration: false`), the page no longer moves up every minute when it is scrolled to its end
+
+### Performance
+
+- The cards are no longer drawn again when the outings received have not changed
+
 ## 1.0.0 - 2026-12-26
 
 ### Features

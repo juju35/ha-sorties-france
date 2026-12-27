@@ -170,8 +170,8 @@ test("one subscription for all the cards of a place, closed with the last one", 
   const offs = drawn.map((_, i) => mc.follow({ connection }, "calendar.outings", () => drawn[i]++));
   await new Promise((r) => setImmediate(r));
   assert.equal(connection.subscribed, 1);
-  // What is received at the subscription, then an update
-  connection.receive(mockData());
+  // What is received at the subscription, then an update; the same again is not one
+  for (let i = 0; i < 2; i++) connection.receive({ ...mockData(), radius: 30 });
   assert.deepEqual(drawn, [2, 1]);
   offs[0]();
   offs[1]();

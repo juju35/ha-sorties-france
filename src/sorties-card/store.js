@@ -15,10 +15,12 @@ const tell = (place) => {
 const start = (place, id, connection) => {
   const receive = (data) => {
     if (place.stop !== stop) return;
+    // The same outings come again at every change of view: nothing to draw.
+    const same = !place.error && JSON.stringify(data) === JSON.stringify(place.data);
     place.data = data;
     place.error = false;
     place.tries = 0;
-    tell(place);
+    if (!same) tell(place);
   };
   let wait;
   let timer;

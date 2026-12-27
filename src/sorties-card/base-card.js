@@ -81,9 +81,9 @@ export class IllustratedCard extends HTMLElement {
     // The durations follow the clock: checked every minute.
     clearInterval(this._timer);
     this._timer = setInterval(() => this._hass && this._config && (this.hass = this._hass), 60000);
-    if (!this._fitObserver && typeof ResizeObserver === "function") this._fitObserver = new ResizeObserver(() => this._fitPill());
+    if (!this._fitObserver && typeof ResizeObserver === "function") this._fitObserver = new ResizeObserver(() => this._hold(() => this._fitPill()));
     this._fitObserver?.observe(this);
-    document.fonts?.ready?.then(() => this._fitPill());
+    document.fonts?.ready?.then(() => this._hold(() => this._fitPill()));
     this._update();
   }
 
@@ -156,9 +156,19 @@ export class IllustratedCard extends HTMLElement {
     const html = this._render();
     if (html !== this._html) {
       this._html = html;
-      morph(this.shadowRoot, html);
+      this._hold(() => {
+        morph(this.shadowRoot, html);
+        this._fitPill();
+      });
     }
-    this._fitPill();
+  }
+
+  // The card keeps its height while it is drawn: the pill leaves its line for a moment to be measured, and a page scrolled
+  // to its end would move up each time.
+  _hold(draw) {
+    if (this.isConnected) this.style.minHeight = `${this.getBoundingClientRect().height}px`;
+    draw();
+    if (this.isConnected) this.style.minHeight = "";
   }
 
   // Drawn again after an action of the user, the states unchanged.

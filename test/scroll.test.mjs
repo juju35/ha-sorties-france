@@ -63,7 +63,7 @@ for (const type of ["sorties-card", "sorties-mini-card"])
       await frame();
       const still = changes;
       // Another outing in the place of the first: drawn, in the same card
-      const data = window.mockData();
+      const data = structuredClone(window.mockData());
       data.outings[0] = { ...data.outings[0], title: "Flea market" };
       hass.connection.receive(data);
       await frame();
@@ -109,5 +109,52 @@ for (const width of [260, 300, 440, 480, 900])
     // As high as one another, the greyed ones too
     assert.equal(new Set(seen[0].split(" ").map((p) => p.split(",")[3])).size, 1, seen[0]);
     assert.deepEqual(new Set(seen).size, 1, seen.join("\n"));
+    await page.close();
+  });
+
+// What the pill needs to be measured must not show: a title as long as the row puts the pill on its own line, in the flow.
+for (const type of ["sorties-card", "sorties-mini-card"])
+  test(`${type}: with the classic header, the page stays where it was as the minutes go by; nothing new, nothing drawn`, async (t) => {
+    if (skip) return t.skip(skip);
+    const page = await browser.newPage({ viewport: { width: 480, height: 500 } });
+    await page.clock.setFixedTime(new Date(NOW));
+    await page.setContent("<!doctype html><body style='margin:0;font-family:Arial'><div style='height:900px'></div><div id='root'></div></body>");
+    for (const content of [HA_CARD, mock, source]) await page.addScriptTag({ content });
+    await page.evaluate(async (type) => {
+      document.scrollingElement.style.overflowAnchor = "none";
+      window.el = document.createElement(type);
+      window.el.setConfig({ type: `custom:${type}`, illustration: false, title: "The longest title a card of outings has ever had" });
+      window.hass = window.mockHass();
+      window.el.hass = window.hass;
+      document.getElementById("root").append(window.el);
+      await new Promise((r) => setTimeout(r, 100));
+      window.scrollTo(0, 1e6);
+      await new Promise((r) => setTimeout(r, 50));
+      window.before = [window.scrollY, window.el.offsetHeight];
+      window.renders = 0;
+      const render = window.el._render.bind(window.el);
+      window.el._render = () => {
+        window.renders++;
+        return render();
+      };
+    }, type);
+    for (let i = 1; i <= 3; i++) {
+      await page.clock.setFixedTime(new Date(NOW + i * 60000));
+      await page.evaluate(() => {
+        window.el.hass = { ...window.hass };
+      });
+    }
+    const r = await page.evaluate(() => {
+      const minutes = window.renders;
+      for (let i = 0; i < 20; i++) window.hass.connection.receive(window.mockData());
+      return {
+        below: !!window.el.shadowRoot.querySelector(".titles.below"),
+        minutes,
+        again: window.renders - minutes,
+        same: [window.scrollY, window.el.offsetHeight].join() === window.before.join(),
+        left: window.el.style.minHeight,
+      };
+    });
+    assert.deepEqual(r, { below: true, minutes: 3, again: 0, same: true, left: "" });
     await page.close();
   });
