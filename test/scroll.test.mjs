@@ -26,10 +26,11 @@ before(async () => {
 });
 after(() => browser?.close());
 
-for (const type of ["sorties-card", "sorties-mini-card"])
-  test(`${type}: redrawn in place, the page where it was`, async (t) => {
+// At 400 px the pill is on a line of its own: measuring it again takes its class off and puts it back.
+for (const [type, width] of [["sorties-card", 480], ["sorties-card", 400], ["sorties-mini-card", 480], ["sorties-mini-card", 400]])
+  test(`${type}, ${width} px: redrawn in place, the page where it was`, async (t) => {
     if (skip) return t.skip(skip);
-    const page = await browser.newPage({ viewport: { width: 480, height: 500 } });
+    const page = await browser.newPage({ viewport: { width, height: 500 } });
     await page.clock.setFixedTime(new Date(NOW));
     await page.setContent("<!doctype html><body style='margin:0;font-family:Arial'><div style='height:900px'></div><div id='root'></div></body>");
     for (const content of [HA_CARD, mock, source]) await page.addScriptTag({ content });
@@ -55,9 +56,14 @@ for (const type of ["sorties-card", "sorties-mini-card"])
       const card = el.shadowRoot.querySelector("ha-card");
       let changes = 0;
       new MutationObserver((l) => {
-        // The pill is measured at each draw: a class put back as it was is no change
-        changes += l.filter((m) => m.type !== "attributes" || m.oldValue !== m.target.getAttribute(m.attributeName)).length;
+        changes += l.filter((m) => m.type !== "attributes").length;
+        // The pill is measured at each draw, and again when the browser reports the card's size (late at times in Safari's
+        // engine): its classes leave and come back. Each attribute is what it was before the first of these, or a change
+        const was = new Map();
+        for (const m of l) if (m.type === "attributes") was.set(m.target, { [m.attributeName]: m.oldValue, ...was.get(m.target) });
+        for (const [node, old] of was) changes += Object.entries(old).filter(([name, value]) => node.getAttribute(name) !== value).length;
       }).observe(el.shadowRoot, { childList: true, subtree: true, attributes: true, attributeOldValue: true, characterData: true });
+      el._hold(() => el._fitPill());
       for (let i = 0; i < 100; i++) el.hass = { ...hass, states: { ...hass.states, "sensor.elsewhere": { state: String(i) } } };
       hass.connection.receive(window.mockData());
       await frame();
