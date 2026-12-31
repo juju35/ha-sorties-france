@@ -49,6 +49,9 @@ for (const [type, width] of [["sorties-card", 480], ["sorties-card", 400], ["sor
       };
       let el = await mount();
       await frame();
+      // Measured before <ha-card> has drawn its slot, the pill is put right when the browser reports the card's size: after
+      // these frames at times in Safari's engine, where it would count as a change
+      el._hold(() => el._fitPill());
       window.scrollTo(0, 1e6);
       await frame();
       const y = window.scrollY;
