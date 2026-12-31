@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/custom_components/sorties_france/brand/icon.png" alt="Sorties France" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-sorties-france">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 Home Assistant integration that answers **"what shall we do this weekend?"** in France: the public events around home, read from the open data of [OpenAgenda](https://openagenda.com), as a **calendar** and with Lovelace cards included. Day by day, with the hour, the place, the distance and the ages, and a button that writes an outing in **your own calendar**.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-sorties-france&category=integration)
