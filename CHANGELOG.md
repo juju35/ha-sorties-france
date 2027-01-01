@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.2 - 2027-01-01
+## Unreleased
 
 ### Fixes
 - **Integration icon**: it has the same margin as the icons of the other integrations.
