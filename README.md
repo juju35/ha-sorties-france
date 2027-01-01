@@ -170,15 +170,6 @@ automation:
           message: "{{ states('sensor.sorties_outings_this_weekend') }} outings around home"
 ```
 
-### How it works
-
-- **For children** keeps the outings whose age is given and under 13. An outing without an age says nothing about it and is left out of this filter.
-- **Type** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title, then of the keywords and the description. *Other* holds what no word tells.
-- An event on more than 3 days of the same week is taken for an exhibition; a market every Saturday is not.
-- Around a big city with more than 1,500 events, they are read within a shorter distance, the one the card then tells.
-- The card shows the next 14 days with an outing. Where there are more than 1,000 outings, each day keeps the nearest ones.
-- When the open data does not answer, what was known stays for two days; it is asked again after 30 minutes, then less and less often.
-
 ### Diagnostics
 
 **Settings → Devices & services → Sorties France → ⋮ → Download diagnostics** gives the settings and the counts. The coordinates, the outings and the calendar are left out: the file can be attached to an issue.
@@ -240,6 +231,72 @@ Unfolded with its detail button (top right; click it again or anywhere outside t
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/mini-card-zoom.png" alt="mini card unfolded" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/mini-card-zoom-dark.png" alt="mini card unfolded, dark theme" width="380"> |
+
+## How it works
+
+- **For children** keeps the outings whose age is given and under 13. An outing without an age says nothing about it and is left out of this filter.
+- **Type** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title, then of the keywords and the description. *Other* holds what no word tells.
+- An event on more than 3 days of the same week is taken for an exhibition; a market every Saturday is not.
+- Around a big city with more than 1,500 events, they are read within a shorter distance, the one the card then tells.
+- The card shows the next 14 days with an outing. Where there are more than 1,000 outings, each day keeps the nearest ones.
+- When the open data does not answer, what was known stays for two days; it is asked again after 30 minutes, then less and less often.
+
+To debug:
+
+```yaml
+logger:
+  default: warning
+  logs:
+    custom_components.sorties_france: debug
+```
+
+## Development
+
+The cards' source is split into ES modules under `src/sorties-card/` (entry `src/sorties-card/index.js`). `npm run build` assembles them into `custom_components/sorties_france/frontend/sorties-card.js`, which is not committed: build it before the tests, the screenshots and the release (modules share one scope once assembled, so top-level names stay unique; a new module must be listed in `index.js`).
+
+```bash
+npm ci && npm run build
+pip install -r requirements_test.txt && pytest
+node --test test/*.test.mjs
+npm run screenshots   # the stills and the GIFs, light and dark (needs ffmpeg), into screenshots/
+```
+
+Python tests live in `tests/` (pytest); the cards' JavaScript tests live in `test/`. The screenshots are rendered by the **Screenshots** workflow on each pull request and committed to its branch by the screenshots bot.
+
+### Releasing
+
+1. Bump the version in `custom_components/sorties_france/manifest.json`, `VERSION` in `custom_components/sorties_france/const.py` and `SORTIES_CARD_VERSION` in `src/sorties-card/core.js`
+2. Add a `## <version> - <date>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-sorties-france/blob/main/CHANGELOG.md)
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`)
+
+## Translations
+
+The integration and its cards follow the language of Home Assistant. Currently supported:
+
+| Language | Code |
+|---|---|
+| Français | `fr` |
+| English | `en` |
+| Deutsch | `de` |
+| Español | `es` |
+| Српски (Serbian, Cyrillic) | `sr` |
+| Srpski (Serbian, Latin) | `sr-Latn` |
+| Italiano | `it` |
+| Nederlands | `nl` |
+| Português (Portugal) | `pt` |
+| Polski | `pl` |
+| Română | `ro` |
+| Dansk | `da` |
+| Svenska | `sv` |
+| Български | `bg` |
+| Русский | `ru` |
+| Українська | `uk` |
+| Magyar | `hu` |
+| Slovenčina | `sk` |
+| Čeština | `cs` |
+| Slovenščina | `sl` |
+| Latviešu | `lv` |
+| Ελληνικά | `el` |
 
 Brazilian Portuguese (`pt-BR`): the integration has its own texts; the cards use the European Portuguese ones.
 
