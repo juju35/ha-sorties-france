@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 - 2027-01-01
+
+### Fixes
+- **Integration icon**: it has the same margin as the icons of the other integrations.
 
 ### Performance
 - The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
