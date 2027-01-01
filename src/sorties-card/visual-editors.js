@@ -5,7 +5,7 @@ import { lang, t } from "./helpers.js";
 import { distancesOf, KINDS, placesOf } from "./outing-data.js";
 
 // Options on by default (left out of the YAML while on).
-export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_filters", "weekend", "illustration", "zoom"];
+export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_filters", "weekend", "illustration", "animations", "zoom"];
 export const DEFAULTS = { illustration_theme: "auto", distance: "" };
 // The options whose name is said with a text of the card.
 const LABELS = { title: "ed_title", weekend: "ed_weekend", children: "ed_children" };
@@ -33,7 +33,7 @@ export class SortiesCardEditor extends HTMLElement {
 
   _schema() {
     const tr = (k) => t(this._hass, this._config, k);
-    const toggles = ["show_title", "show_subtitle", "weekend", "children", "show_filters", "illustration"];
+    const toggles = ["show_title", "show_subtitle", "weekend", "children", "show_filters", "illustration", "animations"];
     if (this.constructor.mini) toggles.push("zoom");
     const places = [...placesOf(this._hass).values()].map(({ id, name }) => ({ value: id, label: name }));
     return [
