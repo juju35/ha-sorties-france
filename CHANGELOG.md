@@ -4,7 +4,7 @@
 
 ### Fixes
 - **Market commune names**: when an OpenStreetMap market has a generic name (*Marché alimentaire*, *Marché municipal*, *Marché*…) and no `addr:city` tag, resolve its commune from `geo.api.gouv.fr` (cached, parallel, public market coordinates only) and display it in the title (`Marché alimentaire — Mordelles`) and place line.
-- **Standard market links**: use `website`, `contact:website`, `contact:facebook` or Wikipedia links (`https://`) when listed; otherwise fall back to a Google Maps navigation link (`destination=lat,lon`) instead of `openstreetmap.org`.
+- **Standard market links**: use `website`, `contact:website`, `contact:facebook` or Wikipedia links (`https://`) when listed; otherwise fall back to a standard `geo:` navigation link (RFC 5870, opens the device's default navigation app) instead of `openstreetmap.org` or Google Maps.
 
 ## 1.3.1 - 2027-01-02
 
