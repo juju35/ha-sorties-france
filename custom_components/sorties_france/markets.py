@@ -10,7 +10,6 @@ import unicodedata
 from collections.abc import Iterable
 from datetime import datetime, time, timedelta, tzinfo
 from typing import Any
-from urllib.parse import quote
 
 import aiohttp
 
@@ -113,18 +112,8 @@ def _is_generic_market_name(title: str) -> bool:
     return bool(_GENERIC_MARKET_RE.match(_norm(title)))
 
 
-def _market_url(tags: dict[str, Any], coords: tuple[float, float]) -> str:
-    """Return an official HTTPS link when listed, else a standard navigation link to the market."""
-    for key in ("website", "contact:website", "contact:facebook"):
-        candidate = str(tags.get(key) or "").strip()
-        if candidate.startswith("https://"):
-            return candidate
-    wiki = str(tags.get("wikipedia") or "").strip()
-    if ":" in wiki:
-        lang, page = wiki.split(":", maxsplit=1)
-        lang, page = lang.strip().lower(), page.strip().replace(" ", "_")
-        if re.fullmatch(r"[a-z]{2,3}(?:-[a-z]+)?", lang) and page:
-            return f"https://{lang}.wikipedia.org/wiki/{quote(page)}"
+def _market_url(coords: tuple[float, float]) -> str:
+    """Return a Google Maps directions link to the market."""
     lat, lon = coords
     return f"https://www.google.com/maps/dir/?api=1&destination={lat:.5f},{lon:.5f}"
 
@@ -199,7 +188,7 @@ def osm_markets(
             continue
         place = f"{street}, {city}" if street and city else (street or city)
         address = ", ".join(part for part in (street, " ".join(p for p in (postcode, city) if p)) if part) or place
-        url = _market_url(tags, coords)
+        url = _market_url(coords)
         long_run = len({slot_day for slot_day, _, _ in slots}) > LONG_RUN_DAYS
         day = first_day
         while day <= last_day:
