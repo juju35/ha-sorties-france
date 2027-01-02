@@ -86,7 +86,7 @@ def test_osm_markets_nodes_ways_and_filters():
     assert villejean.place == ""
     assert villejean.products == ("vegetables", "cheese")
     assert villejean.producers == ()
-    assert villejean.url == ""
+    assert villejean.url == "https://www.google.com/maps/dir/?api=1&destination=48.12000,-1.68000"
     assert "Mairie de Rennes" in villejean.about and "Produits bio" in villejean.about
     assert "OpenStreetMap" in villejean.conditions
     assert not villejean.long_run

@@ -113,8 +113,8 @@ def _is_generic_market_name(title: str) -> bool:
     return bool(_GENERIC_MARKET_RE.match(_norm(title)))
 
 
-def _market_url(tags: dict[str, Any]) -> str:
-    """Return a standard public web link (website, contact site, Facebook or Wikipedia), never openstreetmap.org."""
+def _market_url(tags: dict[str, Any], coords: tuple[float, float]) -> str:
+    """Return an official HTTPS link when listed, else a standard navigation link to the market."""
     for key in ("website", "contact:website", "contact:facebook"):
         candidate = str(tags.get(key) or "").strip()
         if candidate.startswith("https://"):
@@ -125,7 +125,8 @@ def _market_url(tags: dict[str, Any]) -> str:
         lang, page = lang.strip().lower(), page.strip().replace(" ", "_")
         if re.fullmatch(r"[a-z]{2,3}(?:-[a-z]+)?", lang) and page:
             return f"https://{lang}.wikipedia.org/wiki/{quote(page)}"
-    return ""
+    lat, lon = coords
+    return f"https://www.google.com/maps/dir/?api=1&destination={lat:.5f},{lon:.5f}"
 
 
 def osm_markets(
@@ -198,7 +199,7 @@ def osm_markets(
             continue
         place = f"{street}, {city}" if street and city else (street or city)
         address = ", ".join(part for part in (street, " ".join(p for p in (postcode, city) if p)) if part) or place
-        url = _market_url(tags)
+        url = _market_url(tags, coords)
         long_run = len({slot_day for slot_day, _, _ in slots}) > LONG_RUN_DAYS
         day = first_day
         while day <= last_day:
