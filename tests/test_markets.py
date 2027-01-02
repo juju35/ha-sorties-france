@@ -116,7 +116,7 @@ def test_osm_markets_nodes_ways_and_filters():
         ZONE,
     )
     assert daily and daily[0].long_run
-    assert daily[0].url == "https://www.lacriee-marchecentral.com/"
+    assert daily[0].url == "https://www.google.com/maps/dir/?api=1&destination=48.11000,-1.68000"
     assert daily[0].place == "1 Rue Jules Simon"
     assert "Accessible PMR" in daily[0].about and "espèces" in daily[0].about
     assert "Halles centrales" in daily[0].conditions
@@ -165,7 +165,7 @@ def test_osm_markets_nodes_ways_and_filters():
         END,
         ZONE,
     )
-    assert wiki_market and wiki_market[0].url == "https://fr.wikipedia.org/wiki/March%C3%A9_des_Lices"
+    assert wiki_market and wiki_market[0].url == "https://www.google.com/maps/dir/?api=1&destination=48.11000,-1.68000"
 
     assert osm_markets(elements, HOME, 20, START, END, ZONE, Taste.of(["music"], ())) == []
 

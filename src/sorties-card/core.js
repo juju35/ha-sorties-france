@@ -6,7 +6,7 @@
  * that adds an outing to the family's calendar, over an illustrated village square.
  */
 
-export const SORTIES_CARD_VERSION = '1.3.3';
+export const SORTIES_CARD_VERSION = '1.3.4';
 
 // mdi icon paths: the cards draw their icons themselves.
 export const ICONS = {

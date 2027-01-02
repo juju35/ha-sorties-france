@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.4 - 2027-01-02
+
+### Fixes
+- **Always show Directions on OSM markets**: every OpenStreetMap market now links directly to Google Maps directions (**Itinéraire** with `mdi:directions`) instead of showing **Event page** for website or Wikipedia links.
+
 ## 1.3.3 - 2027-01-02
 
 ### Fixes
