@@ -81,6 +81,13 @@ async def june(hass, freezer):
     freezer.move_to(NOW)
 
 
+@pytest.fixture(autouse=True)
+def stub_markets():
+    """Keep tests offline and deterministic: no live Overpass calls."""
+    with patch("custom_components.sorties_france.coordinator.async_fetch_markets", return_value=[]):
+        yield
+
+
 @pytest.fixture
 async def portal(socket_enabled):
     """An open data portal on this machine, asked instead of the real one."""

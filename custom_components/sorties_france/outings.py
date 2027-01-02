@@ -27,7 +27,8 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     for kind, words in (
         (
             "market",
-            r"halles?\b|marches? (?:de noel|de producteurs|des producteurs|aux puces|artisanal|fermier|nocturne)"
+            r"halles?\b(?! en commun)"
+            r"|marches? (?:de noel|de producteurs|des producteurs|aux puces|artisanal|fermier|nocturne)"
             r"|brocante|vide[- ]grenier|braderie|foire|puces\b"
             r"|bourse (?:aux|d)",
         ),

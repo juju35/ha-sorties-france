@@ -35,6 +35,7 @@ from .const import (
     RETRY_INTERVAL,
     UPDATE_INTERVAL,
 )
+from .markets import async_fetch_markets, merge_outings, osm_markets
 from .outings import Outing, Taste, read
 
 _LOGGER = logging.getLogger(__name__)
@@ -103,7 +104,15 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         self.update_interval = UPDATE_INTERVAL
         self._read_at = dt_util.utcnow()
         self.reach = reach
-        return await self.hass.async_add_executor_job(read, events, self.home, reach, start, end, self.taste)
+        zone = dt_util.get_default_time_zone()
+        market_elements = await async_fetch_markets(async_get_clientsession(self.hass), *self.home, reach)
+
+        def _combine() -> list[Outing]:
+            open_agenda = read(events, self.home, reach, start, end, self.taste)
+            markets = osm_markets(market_elements, self.home, reach, start, end, zone, self.taste)
+            return merge_outings(open_agenda, markets)
+
+        return await self.hass.async_add_executor_job(_combine)
 
     @property
     def outings(self) -> list[Outing]:

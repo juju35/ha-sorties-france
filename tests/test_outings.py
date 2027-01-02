@@ -181,6 +181,11 @@ def test_the_weekend_and_what_is_left_of_it():
     assert weekend(date(2026, 6, 15))[0] == date(2026, 6, 20)
 
 
+def test_halles_en_commun_is_not_a_market():
+    assert kind_of("Explorez la friche !", "", "Promenades guidées mensuelles aux Halles en Commun") != "market"
+    assert kind_of("Marché des Halles") == "market"
+
+
 def test_distance():
     assert round(distance(48.8566, 2.3522, 45.7640, 4.8357)) == 391
 
