@@ -10,10 +10,13 @@ import pytest
 from custom_components.sorties_france.outings import (
     INTERESTS,
     KIND_NAMES,
+    MARKET_PRODUCT_NAMES,
     Taste,
     distance,
     kind_of,
     nearest,
+    producers_of,
+    products_of,
     read,
     weekend,
 )
@@ -180,3 +183,40 @@ def test_the_weekend_and_what_is_left_of_it():
 
 def test_distance():
     assert round(distance(48.8566, 2.3522, 45.7640, 4.8357)) == 391
+
+
+def test_market_products_and_expected_producers():
+    raw_market = event(
+        "m1",
+        "Marché des producteurs",
+        slot(13, 9),
+        description_fr=(
+            "Légumes bio, fromages de chèvre, miel et pain au levain.\n"
+            "Producteurs présents : Ferme du Moulin, La Chèvrerie Verte et Rucher des Pins.\n"
+            "Horaires : 9h à 13h."
+        ),
+    )
+    found = outings([raw_market])
+    assert len(found) == 1
+    shown = found[0].shown()
+    assert shown["products"] == ["vegetables", "cheese", "bread", "honey"]
+    assert shown["producers"] == ["Ferme du Moulin", "La Chèvrerie Verte", "Rucher des Pins"]
+    assert "fruits" not in shown["products"], "pommes de terre / absent fruits are not invented"
+
+    # Non-market events and markets without listed producers stay empty.
+    concert = event("c1", "Concert au village", slot(13, 20), description_fr="Producteurs : Ferme X. Fromages.")
+    plain_market = event("m2", "Marché hebdomadaire", slot(13, 9), description_fr="Producteurs locaux nombreux.")
+    assert products_of("music", "Concert", "", "fromages") == ()
+    assert producers_of("music", "Producteurs : Ferme X") == ()
+    res = {o.uid: o for o in outings([concert, plain_market])}
+    assert res["c1"].products == () and res["c1"].producers == ()
+    assert res["m2"].products == () and res["m2"].producers == ()
+
+    # pommes de terre matches vegetables, not fruits.
+    assert products_of("market", "Marché", "", "Vente de pommes de terre") == ("vegetables",)
+
+    # Every market product name matches the frontend constant.
+    root = Path(__file__).parents[1]
+    card = (root / "src/sorties-card/outing-data.js").read_text()
+    listed = card.split("export const MARKET_PRODUCTS = [", 1)[1].split("]", 1)[0]
+    assert tuple(re.findall(r'"(\w+)"', listed)) == MARKET_PRODUCT_NAMES

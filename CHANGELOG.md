@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 - 2027-01-02
+
+### Features
+- **Market producers**: filter food markets by product (vegetables, fruits, cheese, bread, meat, fish, honey, wine, flowers, bakery) using words from organiser listings, and show expected producers on each market date and detail dialog whenever organisers list them. Nothing is invented when organisers omit producers or products.
+
 ## 1.1.0 - 2027-01-01
 
 ### Features

@@ -189,6 +189,7 @@ export const CARD_STYLE = `
   .open { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; padding: 10px 4px 10px 12px; border-radius: 10px; }
   .out:hover { background: color-mix(in srgb, var(--primary-text-color, #212121) 5%, var(--cc-tile)); }
   .open .sm { overflow-wrap: anywhere; }
+  .open .sm.prod { margin-top: 2px; }
   .chips { display: flex; flex-wrap: wrap; gap: 4px 6px; } .open .chips { margin-top: 4px; }
   .chip { padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--ct); background: color-mix(in srgb, var(--c) 15%, transparent); }
   .chip.s-na { --c: var(--secondary-text-color, #727272); }
