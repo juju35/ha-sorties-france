@@ -4,7 +4,7 @@
 import { IllustratedCard } from "./base-card.js";
 import { ICONS } from "./core.js";
 import { esc, svgIcon } from "./helpers.js";
-import { audienceOf, dayOf, daysOf, distancesOf, KINDS, placesOf, plusDays } from "./outing-data.js";
+import { audienceOf, dayOf, daysOf, distancesOf, KINDS, MARKET_PRODUCTS, placesOf, plusDays } from "./outing-data.js";
 import { follow, store } from "./store.js";
 
 // The outings of a day before "more", and the days shown.
@@ -21,8 +21,9 @@ export class SortiesCard extends IllustratedCard {
     super();
     // What the pills say, until the card leaves the page: the options otherwise.
     this._filters = {};
-    // The types unfolded under the pills.
+    // The types and market products unfolded under the pills.
     this._typing = false;
+    this._prodsOpen = false;
     // The outings being added.
     this._adding = new Set();
     this._onData = () => this._dataChanged();
@@ -37,6 +38,7 @@ export class SortiesCard extends IllustratedCard {
     super.disconnectedCallback();
     this._filters = {};
     this._typing = false;
+    this._prodsOpen = false;
     this._unfollow();
   }
 
@@ -91,6 +93,7 @@ export class SortiesCard extends IllustratedCard {
     if (name in this._filters) return this._filters[name];
     if (name === "km") return Number(this._config.distance) || null;
     if (name === "kinds") return [this._config.kinds ?? []].flat().filter((k) => KINDS.includes(k));
+    if (name === "products") return [];
     return name === "weekend" ? this._config.weekend !== false : this._config.children === true;
   }
 
@@ -104,7 +107,7 @@ export class SortiesCard extends IllustratedCard {
     const outings = gone ? [] : (seen?.outings ?? []);
     const radius = seen?.radius ?? null;
     const km = this._filter("km") && radius && this._filter("km") < radius ? this._filter("km") : null;
-    const base = { now, zone, children: this._filter("children"), km, kinds: this._filter("kinds") };
+    const base = { now, zone, children: this._filter("children"), km, kinds: this._filter("kinds"), products: this._filter("products") };
     const weekend = this._filter("weekend");
     const days = daysOf(outings, { ...base, weekend });
     // What the header says does not follow the exhibitions, there every day
@@ -126,6 +129,7 @@ export class SortiesCard extends IllustratedCard {
       types: KINDS.filter((k) => this._filter("kinds").includes(k) || outings.some((o) => o.kind === k)),
       // Those with an outing under the other filters; the others are greyed, in their place
       found: new Set(daysOf(outings, { ...base, weekend, kinds: null }).flatMap(([, list]) => list.map((o) => o.kind))),
+      marketProducts: MARKET_PRODUCTS.filter((p) => this._filter("products").includes(p) || outings.some((o) => o.kind === "market" && o.products?.includes(p))),
       byId: new Map(outings.map((o) => [o.id, o])),
     };
   }
@@ -209,9 +213,13 @@ export class SortiesCard extends IllustratedCard {
 
   _row(o) {
     const level = KIND_LEVELS[o.kind] ?? "na";
+    const producers =
+      o.kind === "market" && o.producers?.length
+        ? `<span class="sm prod">${esc(this._t("producers_expected", { list: o.producers.slice(0, 3).join(", ") + (o.producers.length > 3 ? ` +${o.producers.length - 3}` : "") }))}</span>`
+        : "";
     return `<div class="tile out" data-key="o-${esc(o.id)}"><button class="open" data-action="more" data-arg="${esc(o.id)}"><span class="ci s-${level}">${svgIcon(ICONS[`k_${o.kind}`] ?? ICONS.k_other)}</span><span class="col"><span class="nm">${esc(o.title)}</span><span class="sm">${esc(
       [this._when(o), o.place].filter(Boolean).join(" · "),
-    )}</span><span class="chips">${this._chips(o)}</span></span></button>${this._addButton(o)}</div>`;
+    )}</span>${producers}<span class="chips">${this._chips(o)}</span></span></button>${this._addButton(o)}</div>`;
   }
 
   _day([day, list]) {
@@ -226,14 +234,18 @@ export class SortiesCard extends IllustratedCard {
     const { radius, km } = this._data;
     const pill = (name, icon, text, on) => `<button class="fpill${on ? " on" : ""}" data-action="filter" data-arg="${name}" aria-pressed="${on}">${icon ? svgIcon(icon) : ""}<span>${esc(text)}</span></button>`;
     const far = radius && distancesOf(radius).length > 1 ? pill("km", ICONS.distance, this._km(km ?? radius), !!km) : "";
-    const { types, found } = this._data;
+    const { types, found, marketProducts } = this._data;
     const chosen = this._filter("kinds");
     // How many are chosen takes the place of the icon: a pill that grew would push the next one, and the list, down
     const mark = chosen.length ? `<span class="icon count">${this._num(chosen.length)}</span>` : svgIcon(ICONS.k_other);
     const says = [this._t("kinds"), types.filter((k) => chosen.includes(k)).map((k) => this._t(`k_${k}`)).join(", ")].filter(Boolean).join(" · ");
     const type = types.length > 1 ? `<button class="fpill${chosen.length ? " on" : ""}" data-action="types" aria-expanded="${this._typing}" aria-label="${esc(says)}" title="${esc(says)}">${mark}<span>${esc(this._t("kinds"))}</span><span class="turn${this._typing ? " up" : ""}">${svgIcon(ICONS.chevron)}</span></button>` : "";
     const choice = type && this._typing ? `<div class="fpills types" role="group" aria-label="${esc(this._t("kinds"))}">${types.map((k) => `<button class="fpill${chosen.includes(k) ? " on" : found.has(k) ? "" : " hollow"}" data-key="t-${k}" data-action="type" data-arg="${k}" aria-pressed="${chosen.includes(k)}">${svgIcon(ICONS[`k_${k}`])}<span>${esc(this._t(`k_${k}`))}</span></button>`).join("")}</div>` : "";
-    return `<div class="fpills">${pill("weekend", "", this._t("weekend"), this._filter("weekend"))}${pill("children", ICONS.child, this._t("children"), this._filter("children"))}${type}${far}</div>${choice}`;
+    const chosenProds = this._filter("products");
+    const prodMark = chosenProds.length ? `<span class="icon count">${this._num(chosenProds.length)}</span>` : svgIcon(ICONS.k_market);
+    const prodBtn = marketProducts.length ? `<button class="fpill${chosenProds.length ? " on" : ""}" data-action="products" aria-expanded="${this._prodsOpen}">${prodMark}<span>${esc(this._t("products_label"))}</span><span class="turn${this._prodsOpen ? " up" : ""}">${svgIcon(ICONS.chevron)}</span></button>` : "";
+    const prodChoice = prodBtn && this._prodsOpen ? `<div class="fpills types prods" role="group" aria-label="${esc(this._t("products_label"))}">${marketProducts.map((p) => `<button class="fpill${chosenProds.includes(p) ? " on" : ""}" data-key="p-${p}" data-action="product" data-arg="${p}" aria-pressed="${chosenProds.includes(p)}"><span>${esc(this._t(`p_${p}`))}</span></button>`).join("")}</div>` : "";
+    return `<div class="fpills">${pill("weekend", "", this._t("weekend"), this._filter("weekend"))}${pill("children", ICONS.child, this._t("children"), this._filter("children"))}${type}${prodBtn}${far}</div>${choice}${prodChoice}`;
   }
 
   _body() {
@@ -252,7 +264,9 @@ export class SortiesCard extends IllustratedCard {
     const head = `<span class="ci s-${KIND_LEVELS[o.kind] ?? "na"}">${svgIcon(ICONS[`k_${o.kind}`] ?? ICONS.k_other)}</span><div><h3 id="dlg-title">${esc(o.title)}</h3></div>`;
     // The address often starts with the name of the place
     const where = o.address.startsWith(o.place) ? o.address : [o.place, o.address].filter(Boolean).join(", ");
-    const body = `<div class="chips">${this._chips(o)}</div>${line(ICONS.clock, `${this._dayName(dayOf(Math.max(Date.parse(o.start), 0), this._zone()))} · ${this._when(o)}`)}${line(ICONS.place, where)}${o.about ? `<p class="about">${esc(o.about)}</p>` : ""}${line(ICONS.info, o.conditions)}`;
+    const prodChips = o.kind === "market" && o.products?.length ? `<div class="chips">${o.products.map((p) => `<span class="chip s-warn">${esc(this._t(`p_${p}`))}</span>`).join("")}</div>` : "";
+    const prodList = o.kind === "market" && o.producers?.length ? line(ICONS.k_market, this._t("producers_expected", { list: o.producers.join(", ") })) : "";
+    const body = `<div class="chips">${this._chips(o)}</div>${prodChips}${line(ICONS.clock, `${this._dayName(dayOf(Math.max(Date.parse(o.start), 0), this._zone()))} · ${this._when(o)}`)}${line(ICONS.place, where)}${prodList}${o.about ? `<p class="about">${esc(o.about)}</p>` : ""}${line(ICONS.info, o.conditions)}`;
     // Only an https address comes from the integration, checked again here.
     const page = /^https:\/\//.test(o.url) ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${svgIcon(ICONS.open)}<span>${esc(this._t("page"))}</span></a>` : "";
     return this._dialog("info", head, body, `${page}${this._addButton(o, true)}`);
@@ -276,6 +290,14 @@ export class SortiesCard extends IllustratedCard {
     } else if (action === "type") {
       const chosen = this._filter("kinds");
       this._filters.kinds = chosen.includes(arg) ? chosen.filter((k) => k !== arg) : [...chosen, arg];
+      this._open = null;
+      this._redraw();
+    } else if (action === "products") {
+      this._prodsOpen = !this._prodsOpen;
+      this._redraw();
+    } else if (action === "product") {
+      const chosen = this._filter("products");
+      this._filters.products = chosen.includes(arg) ? chosen.filter((p) => p !== arg) : [...chosen, arg];
       this._open = null;
       this._redraw();
     } else if (action === "filter") {

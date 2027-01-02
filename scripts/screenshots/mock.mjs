@@ -9,7 +9,10 @@ const outing = (id, title, kind, day, from, to, place, km, ages = [null, null], 
   about: "", conditions: "", url: `https://openagenda.com/example/events/${id}`, full: false, long_run: false, ...more,
 });
 const OUTINGS = [
-  outing("market", "Farmers' market", "market", 26, "09:00", "13:00", "Town hall square", 2, [0, 99]),
+  outing("market", "Farmers' market", "market", 26, "09:00", "13:00", "Town hall square", 2, [0, 99], {
+    products: ["vegetables", "cheese", "bread", "honey"],
+    producers: ["Ferme du Moulin", "La Chèvrerie Verte", "Rucher des Pins"],
+  }),
   outing("tales", "Winter tales at the theatre", "show", 26, "15:00", "16:00", "Village hall", 3, [4, null], {
     about: "A storyteller, a harp and a lantern: five tales from the mountains for the shortest days of the year.",
     conditions: "Free, booking advised.",

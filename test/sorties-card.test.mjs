@@ -285,3 +285,39 @@ test("charter: no filled button, a light tint on hover", async () => {
     assert.ok(Number(/(\d+)%/.exec(bg)[1]) <= 8, rule[0]);
   }
 });
+
+test("market products filter and expected producers display only when organisers list them", async () => {
+  const hass = mockHass();
+  const el = await card(mc.SortiesCard, {}, hass);
+  const data = structuredClone(mc.store.places.get("calendar.outings").data);
+  const market = {
+    ...data.outings[0],
+    id: "market-prod",
+    title: "Farmers' market",
+    kind: "market",
+    products: ["vegetables", "cheese"],
+    producers: ["Ferme du Moulin", "La Chèvrerie Verte"],
+  };
+  data.outings[0] = market;
+  mc.store.places.get("calendar.outings").data = data;
+  el._collect();
+
+  // Producers appear on the market row.
+  has(said(el), ["Products", "Producers: Ferme du Moulin, La Chèvrerie Verte"]);
+
+  // Opening the Products filter row filters strictly to matching markets.
+  click(el, "products");
+  assert.match(el._render(), /data-action="product" data-arg="cheese" aria-pressed="false"/);
+  click(el, "product", "cheese");
+  has(said(el), ["Farmers' market"]);
+  assert.doesNotMatch(said(el), /Brass band/);
+
+  // Detail modal lists both product chips and full producer names.
+  click(el, "more", market.id);
+  has(said(el), ["Vegetables", "Cheese", "Producers: Ferme du Moulin, La Chèvrerie Verte"]);
+
+  // Clearing products brings other outings back.
+  el._detail = null;
+  click(el, "product", "cheese");
+  has(said(el), ["Brass band"]);
+});

@@ -20,6 +20,8 @@ export const SHOTS = [
   ...pair("card-detail", { tag: "sorties-card", config: {}, clicks: ['[data-arg="tales"]'] }),
   // The types to choose from, two of them chosen.
   ...pair("card-types", { tag: "sorties-card", config: { kinds: ["music", "show"] }, clicks: ['[data-action="types"]'] }),
+  // Food-market product filter and expected producers.
+  ...pair("card-products", { tag: "sorties-card", config: {}, clicks: ['[data-action="products"]', '[data-arg="cheese"]'] }),
   // Without the illustration, for children.
   ...pair("card-classic", { tag: "sorties-card", config: { illustration: false, children: true } }),
   // The mini card, then unfolded by its detail button.

@@ -32,7 +32,8 @@ Home Assistant integration that answers **"what shall we do this weekend?"** in 
 
 - **Day by day**: the hour, the place, the distance and the ages of each outing; a column per day on a wide card
 - **Your interests**: choose the types of outings you like, and interests from a list or in your own words; the rest is left out of the calendar, the sensors and the cards
-- **Filters** at a tap: this weekend, for children, types of outings, how far
+- **Filters** at a tap: this weekend, for children, types of outings, market products, how far
+- **Market producers**: filter recurring food markets by product and see expected producers when organisers list them
 - **Add to your calendar** in one tap, a tick showing what is already in it
 - **The details** of an outing: what it is about, the conditions, its page on OpenAgenda
 - **A calendar of Home Assistant**: the outings also show in its calendar page, in the calendar cards and in your automations
@@ -214,6 +215,12 @@ The types of outings, two of them chosen:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-types.png" alt="the types of outings" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-types-dark.png" alt="the types of outings, dark theme" width="400"> |
+
+Food-market products filter and expected producers:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-products.png" alt="market products and producers" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-products-dark.png" alt="market products and producers, dark theme" width="400"> |
 
 Classic header (`illustration: false`), for children:
 

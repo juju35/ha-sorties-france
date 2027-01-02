@@ -70,6 +70,43 @@ KINDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
 
 KIND_NAMES = (*(kind for kind, _ in KINDS), "other")
 
+# Food-market product categories matched only when kind == "market", strictly from organiser text.
+MARKET_PRODUCTS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (product, re.compile(rf"\b(?:{words})"))
+    for product, words in (
+        ("vegetables", r"legumes?|maraich|primeurs?|pommes? de terre"),
+        ("fruits", r"fruits?(?! de mer)|vergers?|pommes?(?! de terre)\b|poires?|fraises?|cerises?"),
+        ("cheese", r"fromages?|laitiers?|yaourts?|beurre|cremerie"),
+        ("bread", r"pains?\b|boulang|brioches?|viennoiser|farines?"),
+        ("meat", r"viandes?|boucher|charcut|volailles?|oeufs?|poulets?|porc\b|boeuf|agneau"),
+        ("fish", r"poissons?|poissonn|fruits? de mer|huitres?|coquillages?|crustaces?"),
+        ("honey", r"miels?\b|apicult|confitures?"),
+        ("wine", r"vins?\b|cidres?|bieres?|vigneron|brasserie|spiritueux"),
+        ("flowers", r"fleurs?|plantes?|horticult|pepiniere|bouquets?"),
+        ("bakery", r"patisser|crepes?|galettes?|biscuits?|gateaux?|chocolats?"),
+    )
+)
+
+_PRODUCER_SECTION = re.compile(
+    r"(?:producteurs?(?:\s+(?:pr[eé]sents?|attendus?|invit[eé]s?|exposants?))?|exposants?|avec la pr[eé]sence de)"
+    r"\s*[:\-–]\s*([^\n]+)",
+    re.IGNORECASE,
+)
+_NEXT_LABEL = re.compile(
+    r"\s+(?:horaires?|tarifs?|entr[eé]e|infos?|informations?|renseignements?|contact|lieu|t[eé]l|t[eé]l[eé]phone|https?)\b\s*[:\-–]?",
+    re.IGNORECASE,
+)
+_IGNORED_PRODUCERS = {
+    "etc",
+    "autres",
+    "nombreux",
+    "plusieurs",
+    "sur place",
+    "entree libre",
+    "producteurs locaux",
+    "artisans locaux",
+}
+
 # The interests offered, in French as the events are, and the words that tell them. Any other word can be typed.
 INTERESTS: dict[str, str] = {
     "animaux": r"animaux|animal|chiens?\b|chats?\b|chevaux|cheval\b|equitation|equestre|zoo|ferme\b|oiseaux|ornitholog",
@@ -162,6 +199,8 @@ class Outing:
     full: bool
     # On many days (an exhibition): told after the others.
     long_run: bool
+    products: tuple[str, ...] = ()
+    producers: tuple[str, ...] = ()
 
     @property
     def id(self) -> str:
@@ -186,6 +225,8 @@ class Outing:
             "url": self.url,
             "full": self.full,
             "long_run": self.long_run,
+            "products": list(self.products),
+            "producers": list(self.producers),
         }
 
 
@@ -212,6 +253,42 @@ def kind_of(title: str, keywords: str = "", about: str = "") -> str:
             if words.search(text):
                 return kind
     return "other"
+
+
+def products_of(kind: str, title: str, keywords: str = "", about: str = "") -> tuple[str, ...]:
+    """Canonical food-market products mentioned in organiser text, in display order."""
+    if kind != "market":
+        return ()
+    plain = _plain(" ".join((title, keywords, about)))
+    return tuple(name for name, pattern in MARKET_PRODUCTS if pattern.search(plain))
+
+
+def _raw_text(value: Any) -> str:
+    if isinstance(value, list):
+        return "\n".join(str(item) for item in value)
+    return str(value or "")
+
+
+def producers_of(kind: str, *texts: str) -> tuple[str, ...]:
+    """Expected producers explicitly listed after a producer/exhibitor heading on a market."""
+    if kind != "market":
+        return ()
+    found: list[str] = []
+    seen: set[str] = set()
+    for raw in texts:
+        for match in _PRODUCER_SECTION.finditer(raw):
+            chunk = _NEXT_LABEL.split(match.group(1), maxsplit=1)[0]
+            chunk = chunk.split(". ", maxsplit=1)[0].rstrip(". ")
+            for part in re.split(r"[,;•|]|\s+et\s+", chunk):
+                name = re.sub(r"^[\s\-–•*]+", "", part).strip(" .")
+                key = _plain(name)
+                if len(name) < 2 or len(name) > 60 or key in seen or key in _IGNORED_PRODUCERS:
+                    continue
+                seen.add(key)
+                found.append(name)
+                if len(found) >= 12:
+                    return tuple(found)
+    return tuple(found)
 
 
 def _text(value: Any) -> str:
@@ -276,10 +353,14 @@ def _outings_of(
         return []
     if km > radius:
         return []
-    keywords, about = _text(event.get("keywords_fr")), _text(event.get("description_fr"))
+    raw_about = _raw_text(event.get("description_fr"))
+    raw_conditions = _raw_text(event.get("conditions_fr"))
+    keywords, about = _text(event.get("keywords_fr")), _text(raw_about)
     kind = kind_of(title, keywords, about)
     if not taste.wants(kind, title, keywords, about):
         return []
+    products = products_of(kind, title, keywords, about)
+    producers = producers_of(kind, raw_about, raw_conditions)
     dates = _dates(event)
     days = {begin.date() for begin, _ in dates}
     url = str(event.get("canonicalurl") or "")
@@ -294,9 +375,11 @@ def _outings_of(
         "age_min": _age(event.get("age_min")),
         "age_max": _age(event.get("age_max")),
         "about": about,
-        "conditions": _text(event.get("conditions_fr")),
+        "conditions": _text(raw_conditions),
         "url": url if url.startswith("https://") else "",
         "full": status == FULL,
+        "products": products,
+        "producers": producers,
     }
     return [
         Outing(start=begin, end=over, long_run=_runs(days, begin.date()), **shared)
