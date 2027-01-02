@@ -10,6 +10,7 @@ import unicodedata
 from collections.abc import Iterable
 from datetime import datetime, time, timedelta, tzinfo
 from typing import Any
+from urllib.parse import quote
 
 import aiohttp
 
@@ -112,6 +113,21 @@ def _is_generic_market_name(title: str) -> bool:
     return bool(_GENERIC_MARKET_RE.match(_norm(title)))
 
 
+def _market_url(tags: dict[str, Any]) -> str:
+    """Return a standard public web link (website, contact site, Facebook or Wikipedia), never openstreetmap.org."""
+    for key in ("website", "contact:website", "contact:facebook"):
+        candidate = str(tags.get(key) or "").strip()
+        if candidate.startswith("https://"):
+            return candidate
+    wiki = str(tags.get("wikipedia") or "").strip()
+    if ":" in wiki:
+        lang, page = wiki.split(":", maxsplit=1)
+        lang, page = lang.strip().lower(), page.strip().replace(" ", "_")
+        if re.fullmatch(r"[a-z]{2,3}(?:-[a-z]+)?", lang) and page:
+            return f"https://{lang}.wikipedia.org/wiki/{quote(page)}"
+    return ""
+
+
 def osm_markets(
     elements: Iterable[dict[str, Any]],
     home: tuple[float, float],
@@ -182,8 +198,7 @@ def osm_markets(
             continue
         place = f"{street}, {city}" if street and city else (street or city)
         address = ", ".join(part for part in (street, " ".join(p for p in (postcode, city) if p)) if part) or place
-        website = str(tags.get("website") or "").strip()
-        url = website if website.startswith("https://") else f"https://www.openstreetmap.org/{el_type}/{el_id}"
+        url = _market_url(tags)
         long_run = len({slot_day for slot_day, _, _ in slots}) > LONG_RUN_DAYS
         day = first_day
         while day <= last_day:
