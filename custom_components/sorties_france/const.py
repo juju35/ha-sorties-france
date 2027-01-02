@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "sorties_france"
-VERSION: Final = "1.3.2"
+VERSION: Final = "1.3.3"
 
 # How far around the place, in kilometres, how many days ahead, and the calendar an outing is added to.
 CONF_RADIUS: Final = "radius"

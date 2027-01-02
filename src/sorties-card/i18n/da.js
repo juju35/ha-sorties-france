@@ -73,4 +73,5 @@ export default {
   p_wine: "Vin & cider",
   p_flowers: "Blomster & planter",
   p_bakery: "Bagværk",
+  directions: "Rutevejledning",
 };

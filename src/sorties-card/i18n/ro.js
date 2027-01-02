@@ -73,4 +73,5 @@ export default {
   p_wine: "Vin și cidru",
   p_flowers: "Flori și plante",
   p_bakery: "Patiserie",
+  directions: "Indicații",
 };

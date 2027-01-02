@@ -273,7 +273,7 @@ export class SortiesCard extends IllustratedCard {
     const page = /^https:\/\//.test(o.url)
       ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${svgIcon(ICONS.open)}<span>${esc(this._t("page"))}</span></a>`
       : isGeo
-        ? `<a class="btn" href="${esc(o.url)}">${svgIcon(ICONS.place)}<span>${esc(this._t("page"))}</span></a>`
+        ? `<a class="btn" href="${esc(o.url)}">${svgIcon(ICONS.place)}<span>${esc(this._t("directions"))}</span></a>`
         : "";
     return this._dialog("info", head, body, `${page}${this._addButton(o, true)}`);
   }

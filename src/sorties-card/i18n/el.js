@@ -73,4 +73,5 @@ export default {
   p_wine: "Κρασί & μηλίτης",
   p_flowers: "Λουλούδια & φυτά",
   p_bakery: "Ζαχαροπλαστική",
+  directions: "Οδηγίες",
 };

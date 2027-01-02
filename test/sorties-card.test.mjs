@@ -127,7 +127,10 @@ test("an outing: its details, only an https page, added once", async () => {
   has(said(el), ["A storyteller", "Free, booking advised.", "Village hall, Saint-Exemple", "Event page", "In the calendar"]);
   assert.match(el._render(), /href="https:\/\/openagenda\.com\/example\/events\/tales"/);
   el._data.byId.get("tales").url = "geo:48.12000,-1.68000?q=48.12000,-1.68000";
-  assert.match(el._render(), /href="geo:48\.12000,-1\.68000\?q=48\.12000,-1\.68000"/);
+  const geoHtml = el._render();
+  assert.match(geoHtml, /href="geo:48\.12000,-1\.68000\?q=48\.12000,-1\.68000"/);
+  assert.match(geoHtml, />Directions</);
+  assert.doesNotMatch(geoHtml, />Event page</);
   el._data.byId.get("tales").url = "javascript:alert(1)";
   assert.doesNotMatch(el._render(), /href=/);
   el._detail = null;
