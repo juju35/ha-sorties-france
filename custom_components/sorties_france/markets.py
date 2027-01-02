@@ -12,12 +12,14 @@ from typing import Any
 import aiohttp
 
 from .api import MAX_JSON, PLACE_DECIMALS, PLACE_MARGIN
+from .const import VERSION
 from .outings import ANYTHING, Outing, Taste, distance, products_of
 
 _LOGGER = logging.getLogger(__name__)
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_TIMEOUT = aiohttp.ClientTimeout(total=20)
+OVERPASS_HEADERS = {"User-Agent": f"ha-sorties-france/{VERSION} (+https://github.com/juju35/ha-sorties-france)"}
 MAX_OVERPASS_KM = 40
 MAX_MARKETS = 100
 
@@ -138,7 +140,7 @@ def osm_markets(
         el_id = str(el.get("id") or "")
         if not el_id:
             continue
-        place = street or city or title
+        place = street or city
         address = ", ".join(part for part in (street, " ".join(p for p in (postcode, city) if p)) if part) or place
         url = f"https://www.openstreetmap.org/{el_type}/{el_id}"
         day = first_day
@@ -208,19 +210,21 @@ async def async_fetch_markets(
         f"(around:{radius_m},{lat},{lon});out center {MAX_MARKETS};"
     )
     try:
-        async with session.post(url, data={"data": query}, timeout=OVERPASS_TIMEOUT) as answer:
+        async with session.post(
+            url, data={"data": query}, headers=OVERPASS_HEADERS, timeout=OVERPASS_TIMEOUT
+        ) as answer:
             if answer.status != 200:
-                _LOGGER.debug("Overpass returned HTTP %s", answer.status)
+                _LOGGER.warning("Overpass returned HTTP %s", answer.status)
                 return []
             body = bytearray()
             async for chunk in answer.content.iter_chunked(65536):
                 body += chunk
                 if len(body) > MAX_JSON:
-                    _LOGGER.debug("Overpass answer exceeded MAX_JSON")
+                    _LOGGER.warning("Overpass answer exceeded MAX_JSON")
                     return []
         data = json.loads(body)
     except (TimeoutError, aiohttp.ClientError, OSError, ValueError) as err:
-        _LOGGER.debug("Overpass markets unavailable: %s", type(err).__name__)
+        _LOGGER.warning("Overpass markets unavailable: %s", type(err).__name__)
         return []
     elements = data.get("elements") if isinstance(data, dict) else None
     return [el for el in elements if isinstance(el, dict)] if isinstance(elements, list) else []

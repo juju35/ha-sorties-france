@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 - 2027-01-02
+
+### Fixes
+- **OpenStreetMap markets**: send an explicit `User-Agent` header to Overpass (Overpass rejects the default `HomeAssistant/… aiohttp/…` header with HTTP 406), log Overpass errors as warnings instead of debug, and avoid repeating the market title as its place when no street or city tag is present.
+
 ## 1.3.0 - 2027-01-02
 
 ### Features

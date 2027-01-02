@@ -83,6 +83,7 @@ def test_osm_markets_nodes_ways_and_filters():
     ]
     villejean = next(o for o in found if o.title == "Marché Villejean")
     assert villejean.kind == "market"
+    assert villejean.place == ""
     assert villejean.products == ("vegetables", "cheese")
     assert villejean.producers == ()
     assert villejean.url == "https://www.openstreetmap.org/node/101"
