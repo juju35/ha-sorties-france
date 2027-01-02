@@ -73,4 +73,5 @@ export default {
   p_wine: "Vino in jabolčnik",
   p_flowers: "Cvetje in rastline",
   p_bakery: "Pecivo",
+  directions: "Navodila",
 };

@@ -126,7 +126,7 @@ def _market_url(tags: dict[str, Any], coords: tuple[float, float]) -> str:
         if re.fullmatch(r"[a-z]{2,3}(?:-[a-z]+)?", lang) and page:
             return f"https://{lang}.wikipedia.org/wiki/{quote(page)}"
     lat, lon = coords
-    return f"geo:{lat:.5f},{lon:.5f}?q={lat:.5f},{lon:.5f}"
+    return f"https://www.google.com/maps/dir/?api=1&destination={lat:.5f},{lon:.5f}"
 
 
 def osm_markets(

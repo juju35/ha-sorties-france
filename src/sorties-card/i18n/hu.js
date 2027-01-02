@@ -73,4 +73,5 @@ export default {
   p_wine: "Bor és almabor",
   p_flowers: "Virág és növény",
   p_bakery: "Sütemény",
+  directions: "Útvonal",
 };

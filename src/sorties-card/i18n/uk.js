@@ -73,4 +73,5 @@ export default {
   p_wine: "Вино і сидр",
   p_flowers: "Квіти і рослини",
   p_bakery: "Випічка",
+  directions: "Маршрут",
 };

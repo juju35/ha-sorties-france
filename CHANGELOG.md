@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 - 2027-01-02
+
+### Fixes
+- **Directions button**: use a Google Maps directions link (`https://www.google.com/maps/dir/?api=1&destination=lat,lon`) when a market has no official page, labeled **Directions** (`Itinéraire` in French, all 22 languages) instead of **Event page**. Works on desktop and mobile.
+
 ## 1.3.2 - 2027-01-02
 
 ### Fixes
