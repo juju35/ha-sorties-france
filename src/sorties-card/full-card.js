@@ -271,7 +271,7 @@ export class SortiesCard extends IllustratedCard {
     // Only an https address comes from the integration, checked again here.
     const isDirections = /^https:\/\/www\.google\.com\/maps\/dir\//.test(o.url);
     const page = /^https:\/\//.test(o.url)
-      ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${svgIcon(isDirections ? ICONS.place : ICONS.open)}<span>${esc(this._t(isDirections ? "directions" : "page"))}</span></a>`
+      ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${svgIcon(isDirections ? ICONS.directions : ICONS.open)}<span>${esc(this._t(isDirections ? "directions" : "page"))}</span></a>`
       : "";
     return this._dialog("info", head, body, `${page}${this._addButton(o, true)}`);
   }
