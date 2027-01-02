@@ -29,7 +29,7 @@ MAX_MARKETS = 100
 _GENERIC_MARKET_RE = re.compile(
     r"^(?:marches?|halles?)(?:\s+(?:alimentaires?|municipa(?:l|ux)|hebdomadaires?|de plein vent"
     r"|loca(?:l|ux)|bio(?:logiques?)?|de producteurs|des producteurs|fermiers?|couverts?|nocturnes?"
-    r"|de quartier|et|de|produits))*$"
+    r"|de quartier|manufactures?|artisana(?:l|ux)|et|de|produits))*$"
 )
 
 _DAYS = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6}
