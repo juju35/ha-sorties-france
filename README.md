@@ -244,6 +244,7 @@ Unfolded with its detail button (top right; click it again or anywhere outside t
 
 - **For children** keeps the outings whose age is given and under 13. An outing without an age says nothing about it and is left out of this filter.
 - **Type** (market, show, workshop, music…): OpenAgenda has none, it is guessed from the words of the title, then of the keywords and the description. *Other* holds what no word tells.
+- **Recurring food markets**: complemented from OpenStreetMap (`amenity=marketplace` with `opening_hours` via Overpass API, rounded to about a kilometre) when OpenAgenda does not list them; best-effort so OpenAgenda outings still load if Overpass is unreachable.
 - An event on more than 3 days of the same week is taken for an exhibition; a market every Saturday is not.
 - Around a big city with more than 1,500 events, they are read within a shorter distance, the one the card then tells.
 - The card shows the next 14 days with an outing. Where there are more than 1,000 outings, each day keeps the nearest ones.

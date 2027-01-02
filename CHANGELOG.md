@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - 2027-01-02
+
+### Features
+- **Recurring food markets from OpenStreetMap**: complements OpenAgenda with weekly marketplaces from the public Overpass API (`amenity=marketplace` with `opening_hours`), so recurring food markets appear on the calendar and the card all over France (no account, no API key).
+
+### Fixes
+- **Market classification**: guided walks at *Halles en Commun* are no longer classified as food markets.
+
 ## 1.2.0 - 2027-01-02
 
 ### Features
