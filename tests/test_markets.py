@@ -120,6 +120,31 @@ def test_osm_markets_nodes_ways_and_filters():
     assert daily[0].place == "1 Rue Jules Simon"
     assert "Accessible PMR" in daily[0].about and "espèces" in daily[0].about
     assert "Halles centrales" in daily[0].conditions
+
+    generic = osm_markets(
+        [
+            {
+                "type": "node",
+                "id": 909,
+                "lat": 48.07,
+                "lon": -1.84,
+                "tags": {
+                    "amenity": "marketplace",
+                    "name": "Marché alimentaire",
+                    "addr:city": "Mordelles",
+                    "opening_hours": "Tu 07:00-13:00",
+                },
+            }
+        ],
+        HOME,
+        20,
+        START,
+        END,
+        ZONE,
+    )
+    assert generic and generic[0].title == "Marché alimentaire — Mordelles"
+    assert generic[0].place == "Mordelles"
+
     assert osm_markets(elements, HOME, 20, START, END, ZONE, Taste.of(["music"], ())) == []
 
 

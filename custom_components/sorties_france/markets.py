@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
+import unicodedata
 from collections.abc import Iterable
 from datetime import datetime, time, timedelta, tzinfo
 from typing import Any
@@ -20,8 +22,15 @@ _LOGGER = logging.getLogger(__name__)
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_TIMEOUT = aiohttp.ClientTimeout(total=20)
 OVERPASS_HEADERS = {"User-Agent": f"ha-sorties-france/{VERSION} (+https://github.com/juju35/ha-sorties-france)"}
+GEO_API_URL = "https://geo.api.gouv.fr/communes"
+GEO_TIMEOUT = aiohttp.ClientTimeout(total=5)
 MAX_OVERPASS_KM = 40
 MAX_MARKETS = 100
+_GENERIC_MARKET_RE = re.compile(
+    r"^(?:marches?|halles?)(?:\s+(?:alimentaires?|municipa(?:l|ux)|hebdomadaires?|de plein vent"
+    r"|loca(?:l|ux)|bio(?:logiques?)?|de producteurs|des producteurs|fermiers?|couverts?|nocturnes?"
+    r"|de quartier|et|de|produits))*$"
+)
 
 _DAYS = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6}
 _DAY_RE = r"(?:Mo|Tu|We|Th|Fr|Sa|Su)"
@@ -94,6 +103,15 @@ def _coords(element: dict[str, Any]) -> tuple[float, float] | None:
         return None
 
 
+def _norm(text: str) -> str:
+    folded = unicodedata.normalize("NFD", unicodedata.normalize("NFC", text).casefold())
+    return re.sub(r"\s+", " ", "".join(c for c in folded if not unicodedata.combining(c))).strip()
+
+
+def _is_generic_market_name(title: str) -> bool:
+    return bool(_GENERIC_MARKET_RE.match(_norm(title)))
+
+
 def osm_markets(
     elements: Iterable[dict[str, Any]],
     home: tuple[float, float],
@@ -125,9 +143,9 @@ def osm_markets(
         street = " ".join(part for part in (housenumber, raw_street) if part)
         city = str(tags.get("addr:city") or "").strip()
         postcode = str(tags.get("addr:postcode") or "").strip()
-        title = str(tags.get("name:fr") or tags.get("name") or (f"Marché — {street}" if street else "")).strip()
-        if not title:
-            continue
+        title = str(tags.get("name:fr") or tags.get("name") or (f"Marché — {street}" if street else "Marché")).strip()
+        if city and _is_generic_market_name(title) and _norm(city) not in _norm(title):
+            title = f"{title} — {city}"
         payments = [
             label
             for tag, label in (
@@ -162,7 +180,7 @@ def osm_markets(
         el_id = str(el.get("id") or "")
         if not el_id:
             continue
-        place = street or city
+        place = f"{street}, {city}" if street and city else (street or city)
         address = ", ".join(part for part in (street, " ".join(p for p in (postcode, city) if p)) if part) or place
         website = str(tags.get("website") or "").strip()
         url = website if website.startswith("https://") else f"https://www.openstreetmap.org/{el_type}/{el_id}"
@@ -252,3 +270,62 @@ async def async_fetch_markets(
         return []
     elements = data.get("elements") if isinstance(data, dict) else None
     return [el for el in elements if isinstance(el, dict)] if isinstance(elements, list) else []
+
+
+async def _lookup_commune(
+    session: aiohttp.ClientSession,
+    lat: float,
+    lon: float,
+    cache: dict[tuple[float, float], tuple[str, str]],
+    sem: asyncio.Semaphore,
+    url: str = GEO_API_URL,
+) -> tuple[str, str]:
+    key = (round(lat, 4), round(lon, 4))
+    if key in cache:
+        return cache[key]
+    async with sem:
+        try:
+            params = {"lat": str(lat), "lon": str(lon), "fields": "nom,codesPostaux"}
+            async with session.get(url, params=params, headers=OVERPASS_HEADERS, timeout=GEO_TIMEOUT) as answer:
+                if answer.status != 200:
+                    return ("", "")
+                data = await answer.json()
+        except (TimeoutError, aiohttp.ClientError, OSError, ValueError) as err:
+            _LOGGER.debug("Commune lookup unavailable: %s", type(err).__name__)
+            return ("", "")
+    if isinstance(data, list) and data and isinstance(data[0], dict):
+        name = str(data[0].get("nom") or "").strip()
+        postcodes = data[0].get("codesPostaux")
+        postcode = str(postcodes[0]) if isinstance(postcodes, list) and postcodes else ""
+        if name:
+            cache[key] = (name, postcode)
+            return cache[key]
+    return ("", "")
+
+
+async def async_fill_cities(
+    session: aiohttp.ClientSession,
+    elements: list[dict[str, Any]],
+    cache: dict[tuple[float, float], tuple[str, str]] | None = None,
+    url: str = GEO_API_URL,
+) -> list[dict[str, Any]]:
+    """Fill missing addr:city/addr:postcode on OSM markets using geo.api.gouv.fr (cached, best effort)."""
+    shared = cache if cache is not None else {}
+    sem = asyncio.Semaphore(5)
+
+    async def _enrich(el: dict[str, Any]) -> dict[str, Any]:
+        tags = el.get("tags")
+        if not isinstance(tags, dict) or tags.get("addr:city"):
+            return el
+        coords = _coords(el)
+        if coords is None:
+            return el
+        city, postcode = await _lookup_commune(session, *coords, shared, sem, url)
+        if not city:
+            return el
+        updated = {**tags, "addr:city": city}
+        if postcode and not updated.get("addr:postcode"):
+            updated["addr:postcode"] = postcode
+        return {**el, "tags": updated}
+
+    return list(await asyncio.gather(*(_enrich(el) for el in elements)))

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 - 2027-01-02
+
+### Fixes
+- **Market commune names**: when an OpenStreetMap market has a generic name (*Marché alimentaire*, *Marché municipal*, *Marché*…) and no `addr:city` tag, resolve its commune from `geo.api.gouv.fr` (cached, parallel, public market coordinates only) and display it in the title (`Marché alimentaire — Mordelles`) and place line.
+
 ## 1.3.1 - 2027-01-02
 
 ### Fixes

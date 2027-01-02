@@ -35,7 +35,7 @@ from .const import (
     RETRY_INTERVAL,
     UPDATE_INTERVAL,
 )
-from .markets import async_fetch_markets, merge_outings, osm_markets
+from .markets import async_fetch_markets, async_fill_cities, merge_outings, osm_markets
 from .outings import Outing, Taste, read
 
 _LOGGER = logging.getLogger(__name__)
@@ -70,6 +70,7 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
         self._checked_at: datetime | None = None
         self._read_at: datetime | None = None
         self._misses = 0
+        self._market_cities: dict[tuple[float, float], tuple[str, str]] = {}
 
     async def async_load(self) -> None:
         """Read the outings added, those over forgotten."""
@@ -101,11 +102,15 @@ class SortiesCoordinator(DataUpdateCoordinator[list[Outing]]):
             _LOGGER.debug("%s: what was known is kept", err)
             return self.data
         self._misses = 0
+        self._market_cities: dict[tuple[float, float], tuple[str, str]] = {}
         self.update_interval = UPDATE_INTERVAL
         self._read_at = dt_util.utcnow()
         self.reach = reach
         zone = dt_util.get_default_time_zone()
-        market_elements = await async_fetch_markets(async_get_clientsession(self.hass), *self.home, reach)
+        session = async_get_clientsession(self.hass)
+        market_elements = await async_fetch_markets(session, *self.home, reach)
+        if market_elements:
+            market_elements = await async_fill_cities(session, market_elements, self._market_cities)
 
         def _combine() -> list[Outing]:
             open_agenda = read(events, self.home, reach, start, end, self.taste)

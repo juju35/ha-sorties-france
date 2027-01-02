@@ -83,8 +83,11 @@ async def june(hass, freezer):
 
 @pytest.fixture(autouse=True)
 def stub_markets():
-    """Keep tests offline and deterministic: no live Overpass calls."""
-    with patch("custom_components.sorties_france.coordinator.async_fetch_markets", return_value=[]):
+    """Keep tests offline and deterministic: no live Overpass or geo.api.gouv.fr calls."""
+    with (
+        patch("custom_components.sorties_france.coordinator.async_fetch_markets", return_value=[]),
+        patch("custom_components.sorties_france.coordinator.async_fill_cities", side_effect=lambda _s, els, _c: els),
+    ):
         yield
 
 
