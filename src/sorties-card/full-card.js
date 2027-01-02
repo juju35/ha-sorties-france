@@ -268,13 +268,11 @@ export class SortiesCard extends IllustratedCard {
     const prodChips = o.kind === "market" && o.products?.length > 3 ? `<div class="chips">${o.products.slice(3).map((p) => `<span class="chip s-warn">${esc(this._t(`p_${p}`))}</span>`).join("")}</div>` : "";
     const prodList = o.kind === "market" && o.producers?.length ? line(ICONS.k_market, this._t("producers_expected", { list: o.producers.join(", ") })) : "";
     const body = `<div class="chips">${this._chips(o)}</div>${prodChips}${line(ICONS.clock, `${this._dayName(dayOf(Math.max(Date.parse(o.start), 0), this._zone()))} · ${this._when(o)}`)}${line(ICONS.place, where)}${prodList}${o.about ? `<p class="about">${esc(o.about)}</p>` : ""}${line(ICONS.info, o.conditions)}`;
-    // Only an https or geo: navigation address comes from the integration, checked again here.
-    const isGeo = /^geo:-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?(?:\?q=-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?)?$/.test(o.url);
+    // Only an https address comes from the integration, checked again here.
+    const isDirections = /^https:\/\/www\.google\.com\/maps\/dir\//.test(o.url);
     const page = /^https:\/\//.test(o.url)
-      ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${svgIcon(ICONS.open)}<span>${esc(this._t("page"))}</span></a>`
-      : isGeo
-        ? `<a class="btn" href="${esc(o.url)}">${svgIcon(ICONS.place)}<span>${esc(this._t("directions"))}</span></a>`
-        : "";
+      ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${svgIcon(isDirections ? ICONS.place : ICONS.open)}<span>${esc(this._t(isDirections ? "directions" : "page"))}</span></a>`
+      : "";
     return this._dialog("info", head, body, `${page}${this._addButton(o, true)}`);
   }
 
