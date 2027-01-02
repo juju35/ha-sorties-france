@@ -86,7 +86,6 @@ MARKET_PRODUCTS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("bakery", r"patisser|crepes?|galettes?|biscuits?|gateaux?|chocolats?"),
     )
 )
-MARKET_PRODUCT_NAMES = tuple(product for product, _ in MARKET_PRODUCTS)
 
 _PRODUCER_SECTION = re.compile(
     r"(?:producteurs?(?:\s+(?:pr[eé]sents?|attendus?|invit[eé]s?|exposants?))?|exposants?|avec la pr[eé]sence de)"

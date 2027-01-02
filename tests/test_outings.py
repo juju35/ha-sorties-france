@@ -10,7 +10,7 @@ import pytest
 from custom_components.sorties_france.outings import (
     INTERESTS,
     KIND_NAMES,
-    MARKET_PRODUCT_NAMES,
+    MARKET_PRODUCTS,
     Taste,
     distance,
     kind_of,
@@ -219,4 +219,4 @@ def test_market_products_and_expected_producers():
     root = Path(__file__).parents[1]
     card = (root / "src/sorties-card/outing-data.js").read_text()
     listed = card.split("export const MARKET_PRODUCTS = [", 1)[1].split("]", 1)[0]
-    assert tuple(re.findall(r'"(\w+)"', listed)) == MARKET_PRODUCT_NAMES
+    assert tuple(re.findall(r'"(\w+)"', listed)) == tuple(name for name, _ in MARKET_PRODUCTS)
