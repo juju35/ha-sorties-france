@@ -22,6 +22,8 @@ export const SHOTS = [
   ...pair("card-types", { tag: "sorties-card", config: { kinds: ["music", "show"] }, clicks: ['[data-action="types"]'] }),
   // Food-market product filter and expected producers.
   ...pair("card-products", { tag: "sorties-card", config: {}, clicks: ['[data-action="products"]', '[data-arg="cheese"]'] }),
+  // A food market opened, with its products, producers, hours and source link.
+  ...pair("card-market", { tag: "sorties-card", config: {}, clicks: ['[data-arg="market"]'] }),
   // Without the illustration, for children.
   ...pair("card-classic", { tag: "sorties-card", config: { illustration: false, children: true } }),
   // The mini card, then unfolded by its detail button.

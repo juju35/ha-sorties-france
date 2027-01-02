@@ -88,6 +88,38 @@ def test_osm_markets_nodes_ways_and_filters():
     assert villejean.producers == ()
     assert villejean.url == "https://www.openstreetmap.org/node/101"
     assert "Mairie de Rennes" in villejean.about and "Produits bio" in villejean.about
+    assert "OpenStreetMap" in villejean.conditions
+    assert not villejean.long_run
+    daily = osm_markets(
+        [
+            {
+                "type": "relation",
+                "id": 70007,
+                "center": {"lat": 48.11, "lon": -1.68},
+                "tags": {
+                    "amenity": "marketplace",
+                    "name": "La Criée, marché central",
+                    "alt_name": "Halles centrales",
+                    "opening_hours": "Mo-Fr 09:00-19:00",
+                    "website": "https://www.lacriee-marchecentral.com/",
+                    "wheelchair": "yes",
+                    "payment:cash": "yes",
+                    "addr:housenumber": "1",
+                    "addr:street": "Rue Jules Simon",
+                },
+            }
+        ],
+        HOME,
+        20,
+        START,
+        END,
+        ZONE,
+    )
+    assert daily and daily[0].long_run
+    assert daily[0].url == "https://www.lacriee-marchecentral.com/"
+    assert daily[0].place == "1 Rue Jules Simon"
+    assert "Accessible PMR" in daily[0].about and "espèces" in daily[0].about
+    assert "Halles centrales" in daily[0].conditions
     assert osm_markets(elements, HOME, 20, START, END, ZONE, Taste.of(["music"], ())) == []
 
 

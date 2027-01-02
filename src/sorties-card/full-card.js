@@ -194,7 +194,8 @@ export class SortiesCard extends IllustratedCard {
 
   _chips(o) {
     const who = audienceOf(o);
-    return `${o.full ? `<span class="chip s-warn">${esc(this._t("full"))}</span>` : ""}${who ? `<span class="chip s-${who.level}">${esc(this._t(who.key, { a: this._num(who.a ?? 0), b: this._num(who.b ?? 0) }))}</span>` : ""}<span class="chip s-na">${esc(this._km(o.km))}</span>`;
+    const prods = o.kind === "market" && o.products?.length ? o.products.slice(0, 3).map((p) => `<span class="chip s-warn">${esc(this._t(`p_${p}`))}</span>`).join("") : "";
+    return `${o.full ? `<span class="chip s-warn">${esc(this._t("full"))}</span>` : ""}${who ? `<span class="chip s-${who.level}">${esc(this._t(who.key, { a: this._num(who.a ?? 0), b: this._num(who.b ?? 0) }))}</span>` : ""}${prods}<span class="chip s-na">${esc(this._km(o.km))}</span>`;
   }
 
   // The button that adds an outing to the calendar, a tick once it is there. Hidden from who cannot.
@@ -264,7 +265,7 @@ export class SortiesCard extends IllustratedCard {
     const head = `<span class="ci s-${KIND_LEVELS[o.kind] ?? "na"}">${svgIcon(ICONS[`k_${o.kind}`] ?? ICONS.k_other)}</span><div><h3 id="dlg-title">${esc(o.title)}</h3></div>`;
     // The address often starts with the name of the place
     const where = o.address.startsWith(o.place) ? o.address : [o.place, o.address].filter(Boolean).join(", ");
-    const prodChips = o.kind === "market" && o.products?.length ? `<div class="chips">${o.products.map((p) => `<span class="chip s-warn">${esc(this._t(`p_${p}`))}</span>`).join("")}</div>` : "";
+    const prodChips = o.kind === "market" && o.products?.length > 3 ? `<div class="chips">${o.products.slice(3).map((p) => `<span class="chip s-warn">${esc(this._t(`p_${p}`))}</span>`).join("")}</div>` : "";
     const prodList = o.kind === "market" && o.producers?.length ? line(ICONS.k_market, this._t("producers_expected", { list: o.producers.join(", ") })) : "";
     const body = `<div class="chips">${this._chips(o)}</div>${prodChips}${line(ICONS.clock, `${this._dayName(dayOf(Math.max(Date.parse(o.start), 0), this._zone()))} · ${this._when(o)}`)}${line(ICONS.place, where)}${prodList}${o.about ? `<p class="about">${esc(o.about)}</p>` : ""}${line(ICONS.info, o.conditions)}`;
     // Only an https address comes from the integration, checked again here.

@@ -12,6 +12,8 @@ const OUTINGS = [
   outing("market", "Farmers' market", "market", 26, "09:00", "13:00", "Town hall square", 2, [0, 99], {
     products: ["vegetables", "cheese", "bread", "honey"],
     producers: ["Ferme du Moulin", "La Chèvrerie Verte", "Rucher des Pins"],
+    about: "Organic products · Wheelchair accessible · Payment: cash, card",
+    conditions: "Weekly hours: Sa 09:00-13:00 · Source: OpenStreetMap",
   }),
   outing("tales", "Winter tales at the theatre", "show", 26, "15:00", "16:00", "Village hall", 3, [4, null], {
     about: "A storyteller, a harp and a lantern: five tales from the mountains for the shortest days of the year.",

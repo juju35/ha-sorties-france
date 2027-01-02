@@ -12,7 +12,7 @@ from typing import Any
 import aiohttp
 
 from .api import MAX_JSON, PLACE_DECIMALS, PLACE_MARGIN
-from .const import VERSION
+from .const import LONG_RUN_DAYS, VERSION
 from .outings import ANYTHING, Outing, Taste, distance, products_of
 
 _LOGGER = logging.getLogger(__name__)
@@ -120,18 +120,40 @@ def osm_markets(
         slots = parse_opening_hours(str(tags.get("opening_hours") or ""))
         if not slots:
             continue
-        street = str(tags.get("addr:street") or "").strip()
+        raw_street = str(tags.get("addr:street") or "").strip()
+        housenumber = str(tags.get("addr:housenumber") or "").strip()
+        street = " ".join(part for part in (housenumber, raw_street) if part)
         city = str(tags.get("addr:city") or "").strip()
         postcode = str(tags.get("addr:postcode") or "").strip()
         title = str(tags.get("name:fr") or tags.get("name") or (f"Marché — {street}" if street else "")).strip()
         if not title:
             continue
+        payments = [
+            label
+            for tag, label in (
+                ("payment:cash", "espèces"),
+                ("payment:credit_cards", "CB"),
+                ("payment:debit_cards", "carte bancaire"),
+            )
+            if tags.get(tag) == "yes"
+        ]
+        wheelchair = {"yes": "Accessible PMR", "limited": "Accès PMR limité"}.get(str(tags.get("wheelchair") or ""), "")
+        phone = str(tags.get("phone") or tags.get("contact:phone") or "").strip()
         about_parts = [
             str(tags.get("description:fr") or tags.get("description") or "").strip(),
             f"Organisateur : {tags['operator']}" if tags.get("operator") else "",
             "Produits bio" if tags.get("organic") in {"only", "yes"} else "",
+            wheelchair,
+            f"Paiement : {', '.join(dict.fromkeys(payments))}" if payments else "",
+            f"Tél. : {phone}" if phone else "",
         ]
         about = " · ".join(part for part in about_parts if part)
+        conditions_parts = [
+            f"Aussi connu sous : {tags['alt_name']}" if tags.get("alt_name") else "",
+            f"Horaires habituels : {tags['opening_hours']}" if tags.get("opening_hours") else "",
+            "Source : OpenStreetMap",
+        ]
+        conditions = " · ".join(part for part in conditions_parts if part)
         keywords = " ".join(str(tags.get(k) or "") for k in ("produce", "product", "vending", "market")).strip()
         if not taste.wants("market", title, keywords, about):
             continue
@@ -142,7 +164,9 @@ def osm_markets(
             continue
         place = street or city
         address = ", ".join(part for part in (street, " ".join(p for p in (postcode, city) if p)) if part) or place
-        url = f"https://www.openstreetmap.org/{el_type}/{el_id}"
+        website = str(tags.get("website") or "").strip()
+        url = website if website.startswith("https://") else f"https://www.openstreetmap.org/{el_type}/{el_id}"
+        long_run = len({slot_day for slot_day, _, _ in slots}) > LONG_RUN_DAYS
         day = first_day
         while day <= last_day:
             weekday = day.weekday()
@@ -165,10 +189,10 @@ def osm_markets(
                     age_min=None,
                     age_max=None,
                     about=about,
-                    conditions="",
+                    conditions=conditions,
                     url=url,
                     full=False,
-                    long_run=False,
+                    long_run=long_run,
                     products=products,
                     producers=(),
                 )

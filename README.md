@@ -222,6 +222,12 @@ Food-market products filter and expected producers:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-products.png" alt="market products and producers" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-products-dark.png" alt="market products and producers, dark theme" width="400"> |
 
+Details of a food market (products, expected producers, hours and link):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-market.png" alt="market details" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-sorties-france/main/screenshots/card-market-dark.png" alt="market details, dark theme" width="400"> |
+
 Classic header (`illustration: false`), for children:
 
 | Light | Dark |
